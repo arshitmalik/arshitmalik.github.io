@@ -1,0 +1,481 @@
+{
+ "v": 2,
+ "runs": 1,
+ "last": 1798385161010,
+ "models": {
+  "super": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384432333,
+   "d": "2026-12-27",
+   "t": 1798384432333,
+   "s": "ok",
+   "why": "",
+   "ms": 3726
+  },
+  "int4": {
+   "since": "2026-12-27",
+   "days": "l",
+   "bad": [],
+   "last": "",
+   "d": "2026-12-27",
+   "t": 1798385126733,
+   "s": "limit",
+   "why": "limit"
+  },
+  "part": {
+   "since": "2026-12-27",
+   "days": "l",
+   "bad": [],
+   "last": "",
+   "d": "2026-12-27",
+   "t": 1798385126724,
+   "s": "limit",
+   "why": "limit"
+  },
+  "step": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384435398,
+   "d": "2026-12-27",
+   "t": 1798384435398,
+   "s": "ok",
+   "why": "",
+   "ms": 5557
+  },
+  "glyph": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384442108,
+   "d": "2026-12-27",
+   "t": 1798384442108,
+   "s": "ok",
+   "why": "",
+   "ms": 5054
+  },
+  "beam": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384432487,
+   "d": "2026-12-27",
+   "t": 1798384432487,
+   "s": "ok",
+   "why": "",
+   "ms": 1661
+  },
+  "qwen38": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384459212,
+   "d": "2026-12-27",
+   "t": 1798384459212,
+   "s": "ok",
+   "why": "",
+   "ms": 1317
+  },
+  "gem26": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384430854,
+   "d": "2026-12-27",
+   "t": 1798384430854,
+   "s": "ok",
+   "why": "",
+   "ms": 510
+  },
+  "solar": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384446379,
+   "d": "2026-12-27",
+   "t": 1798384446379,
+   "s": "ok",
+   "why": "",
+   "ms": 654
+  },
+  "light": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384447862,
+   "d": "2026-12-27",
+   "t": 1798384447862,
+   "s": "ok",
+   "why": "",
+   "ms": 11913
+  },
+  "omni": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384436798,
+   "d": "2026-12-27",
+   "t": 1798384436798,
+   "s": "ok",
+   "why": "",
+   "ms": 2520
+  },
+  "flint": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384706407,
+   "d": "2026-12-27",
+   "t": 1798384706407,
+   "s": "ok",
+   "why": "",
+   "ms": 8321
+  },
+  "qwen30": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384429403,
+   "d": "2026-12-27",
+   "t": 1798384429403,
+   "s": "ok",
+   "why": "",
+   "ms": 1279
+  },
+  "glm4": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384431763,
+   "d": "2026-12-27",
+   "t": 1798384431763,
+   "s": "ok",
+   "why": "",
+   "ms": 2895
+  },
+  "qwen14": {
+   "since": "2026-12-27",
+   "days": "h",
+   "bad": [],
+   "last": 1798384438111,
+   "d": "2026-12-27",
+   "t": 1798384438111,
+   "s": "half",
+   "why": "wrong sum",
+   "ms": 783
+  },
+  "mini5": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384439676,
+   "d": "2026-12-27",
+   "t": 1798384439676,
+   "s": "ok",
+   "why": "",
+   "ms": 8214
+  },
+  "miniv": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384436370,
+   "d": "2026-12-27",
+   "t": 1798384436370,
+   "s": "ok",
+   "why": "",
+   "ms": 5461
+  },
+  "lfm3": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384703495,
+   "d": "2026-12-27",
+   "t": 1798384703495,
+   "s": "ok",
+   "why": "",
+   "ms": 5940
+  },
+  "kauto": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384441863,
+   "d": "2026-12-27",
+   "t": 1798384441863,
+   "s": "ok",
+   "why": "",
+   "ms": 1261
+  },
+  "orfree": {
+   "since": "2026-12-27",
+   "days": "g",
+   "bad": [],
+   "last": 1798384543233,
+   "d": "2026-12-27",
+   "t": 1798384543233,
+   "s": "ok",
+   "why": "",
+   "ms": 9474
+  },
+  "pollin": {
+   "since": "2026-12-27",
+   "days": "l",
+   "bad": [],
+   "last": "",
+   "d": "2026-12-27",
+   "t": 1798385126982,
+   "s": "limit",
+   "why": "limit"
+  },
+  "flm": {
+   "since": "2026-12-27",
+   "days": "h",
+   "bad": [],
+   "last": 1798384428316,
+   "d": "2026-12-27",
+   "t": 1798384428316,
+   "s": "half",
+   "why": "wrong sum",
+   "ms": 477
+  },
+  "ultra": {
+   "since": "2026-12-27",
+   "days": "b",
+   "bad": [
+    "2026-12-27"
+   ],
+   "last": "",
+   "d": "2026-12-27",
+   "t": 1798385126747,
+   "s": "bad",
+   "why": "error 404"
+  }
+ },
+ "trial": {},
+ "out": {
+  "blockrun.ai": {
+   "n": "BlockRun",
+   "why": "marked as a doubtful reseller",
+   "d": "2026-12-27",
+   "next": "2027-01-26"
+  },
+  "healthvietnam.com": {
+   "n": "Health Vietnam",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "www.mooncatcherwire.com": {
+   "n": "Mooncatcher Wire",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "api.bytez.com": {
+   "n": "Bytez",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "gateway.vlm.run": {
+   "n": "VLM Run Gateway",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "api.kado.so": {
+   "n": "Kado",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "api.jina.ai": {
+   "n": "Jina AI (Embeddings, Reader, Reranker)",
+   "why": "needs a key",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "vireonix.ai": {
+   "n": "Vireonix",
+   "why": "marked as a doubtful reseller",
+   "d": "2026-12-27",
+   "next": "2027-01-26"
+  },
+  "api.apisfreellm.com": {
+   "n": "APIsFreeLLM",
+   "why": "without safety rules",
+   "d": "2026-12-27",
+   "next": "2027-01-26"
+  },
+  "api.sea-lion.ai": {
+   "n": "SEA-LION",
+   "why": "needs a key",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "api.meganova.ai": {
+   "n": "MegaNova",
+   "why": "needs a key",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  },
+  "api.aethercomputee.com": {
+   "n": "AetherComputee",
+   "why": "closed for web pages",
+   "d": "2026-12-27",
+   "next": "2027-01-03"
+  }
+ },
+ "seen": {
+  "free|qwen7b": {
+   "d": "2026-12-27",
+   "why": "the same model as Qwen 3 30B",
+   "next": "2027-01-26"
+  },
+  "free|deepseek-r1": {
+   "d": "2026-12-27",
+   "why": "the same model as Qwen 3 30B",
+   "next": "2027-01-26"
+  },
+  "ovh|gemma-4-26b-a4b": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Mistral-Small-3.2-24B-Instruct-2506": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Qwen2.5-VL-72B-Instruct": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Olala-v1.0-mini-7A1B": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Qwen3.6-27B": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|qwen3.6-35b-a3b": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Meta-Llama-3_3-70B-Instruct": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Qwen3.5-9B": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|nemotron3-nano-30b": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|Qwen3.5-397B-A17B": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|laguna-xs-2.1": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|gpt-oss-120b": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|gpt-oss-20b": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  },
+  "ovh|DeepSeek-V4.1-Flash-1017": {
+   "d": "2026-12-27",
+   "why": "only with an account",
+   "next": "2027-01-26"
+  }
+ },
+ "pages": {
+  "kilo": {
+   "d": "2026-12-27",
+   "entry": {
+    "service": "Kilo",
+    "call_url": "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+    "key": "none",
+    "models": [
+     {
+      "id": "kilo-auto/free"
+     },
+     {
+      "id": "upstage/solar-mini-4-5-free"
+     },
+     {
+      "id": "prime-intellect/intellect-4:free"
+     },
+     {
+      "id": "recursive/flint-v1.1:free"
+     },
+     {
+      "id": "liquid/lfm-3-1.7b:free"
+     },
+     {
+      "id": "particle-ai/particle-1:free"
+     },
+     {
+      "id": "nvidia/nemotron-3.5-super-vl:free"
+     },
+     {
+      "id": "nvidia/nemotron-3.5-lightning:free"
+     },
+     {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free"
+     },
+     {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+     },
+     {
+      "id": "openrouter/free"
+     },
+     {
+      "id": "reflection/beam-contributor"
+     },
+     {
+      "id": "stealth/glyph-cluster"
+     }
+    ],
+    "limits": {
+     "per_minute": null,
+     "per_hour": null,
+     "per_day": null,
+     "at_once": null,
+     "input_characters": null,
+     "input_tokens": null,
+     "output_tokens": null
+    }
+   },
+   "by": [
+    "Gemma 4",
+    "Solar Mini 4.5"
+   ]
+  }
+ },
+ "news": [],
+ "n": 7
+}
