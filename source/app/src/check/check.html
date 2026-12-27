@@ -1,0 +1,15 @@
+<header id="hero"><canvas aria-hidden="true"></canvas><div class="top"><a class="home" href="./"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Pocket AI</a><h1>Daily check</h1><p class="lead">Every 24 hours a robot tests all free models, repairs the list & takes in new ones. You do nothing.</p>
+<div id="face"><svg class="plain" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86"/><circle id="arc" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="0 100"/></svg><div role="timer" aria-live="off"><small>Next recheck in</small><b id="left">…</b><small id="when"></small></div></div>
+<p id="say" role="status">Reading the last result</p>
+<div id="sum" role="group" aria-label="Show only"></div></div></header>
+<main>
+<section id="models"><h2>All models</h2><p id="lead2">Tap a row for its call address, its limit & its last 30 days.</p>
+<table id="t"><thead><tr><th scope="col">Model</th><th scope="col">Now</th><th scope="col">Last check</th><th scope="col">Next recheck</th></tr></thead><tbody></tbody></table><p class="none" hidden>No model in this group now.</p></section>
+<section id="trial"><h2>On trial</h2><p>A new service must answer right on <b>3 different days</b>. Then it joins the app by itself.</p><div></div></section>
+<section id="news"><h2>What changed</h2><ol></ol></section>
+<section id="out"><h2>Left out for now</h2><p>The robot found these services in public lists, tested them & left them out. It looks at each one again on the day in the last column.</p><table><thead><tr><th scope="col">Service</th><th scope="col">Why</th><th scope="col">Next recheck</th></tr></thead><tbody></tbody></table></section>
+<section id="stop"><h2>Will it ever stop?</h2><p>Not by itself. The robot runs on GitHub, which is free for public projects. GitHub stops a timetable after 60 days without any change in the project. This robot saves a new result every day, so the project changes every day.</p>
+<ul><li><b>GitHub starts late or skips a night.</b> Two reserve starts later that day do the work.</li><li><b>GitHub closes the robot or changes its rules.</b> Then the app notices the old date. It tests the models by itself on your device, once every 24 hours, while you use it.</li><li><b>A service ends.</b> Its models go off after 3 days without an answer. The next ones take over, & new ones come in.</li><li><b>You want to stop it.</b> Delete the file <code>.github/workflows/pocket-ai-robot.yml</code> in the project.</li></ul></section>
+<section id="use"><h2>For your own programs</h2><p>The whole table as one file, free to use. It is renewed every day.</p><div class="copy"><pre id="file"></pre></div></section>
+<p id="far">Pocket AI @@VERSION@@. The robot sends only test questions, never a chat. Free services can change or end at any time.</p>
+</main>

@@ -4,24 +4,42 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 
 **Open the app:** the folder [`pocket-ai`](pocket-ai/) is the finished web page. GitHub Pages shows it under the address of this project, followed by `/pocket-ai/`.
 
+**See the daily check:** the same address, followed by `/pocket-ai/check.html`. A table shows every free model, its state, its last check & its next recheck.
+
 ## What is in here
 
 | Folder | What it is |
 |---|---|
-| `pocket-ai/` | The finished app: one page, its icons, a PDF reader & `list.json` |
-| `pocket-ai/list.json` | The live list. The app reads it at every start: models can be switched off, repaired or added here, without a new app |
+| `pocket-ai/` | The finished app: one page, its icons & a PDF reader |
+| `pocket-ai/list.json` | The live list. The robot writes it every 24 hours, & the app reads it at every start |
+| `pocket-ai/status.json` | The result of the last daily check: every model with its call address, limit, last check & next recheck. Free to use for other programs |
+| `pocket-ai/check.html` | The page that shows this result |
 | `pocket-ai/api.html` | The guide for **Pocket AI API**, with a test field |
 | `pocket-ai/api.js` | The routing program of Pocket AI API. The shortcut loads it at every call, so it stays fresh |
 | `pocket-ai/shortcuts/` | The two shortcuts, signed: **Pocket AI API** & ten examples |
 | `source/app/` | The program behind the pages. `npm ci`, then `node build.mjs` builds it again |
-| `source/robot/` | A test robot. It can check all models once a day & renew `list.json`. It is not switched on |
+| `source/robot/` | The robot, its memory (`state.json`) & its last report ([`report.md`](source/robot/report.md)) |
+| `.github/workflows/` | The timetable of the robot. Delete the file in there to stop the robot |
+
+## The robot: it needs nobody
+
+It starts every night at 21:47 UTC (3:17 am in India) on GitHub's computers. Two reserve starts on the same day do the work when GitHub skipped the night. Each check does this:
+
+1. **It tests every model** with two small sums, exactly as the app would ask it. A model that is busy gets three rounds.
+2. **It repairs the list.** A model without a right answer on 3 different days goes off. It is tested again every day & comes back by itself.
+3. **It takes in new free models** of the known services, after two sums & 20 hard school questions.
+4. **It takes in new services.** It reads 7 public lists of free AI services. A new service without a key must answer right on 3 different days. Services without safety rules, doubtful resellers & services that are closed for web pages stay out.
+5. **Two free AI models read the help pages** & write names, limits & privacy notes with the instructions in [`prompt.txt`](source/robot/prompt.txt). Both must agree, & a program checks every value. An AI model never writes program code here.
+6. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
+
+When more than half of all models fail at once, the fault is more likely on the robot's side, so it switches nothing off. When the robot is silent for 36 hours, the app does the daily test on the device of the user.
 
 ## How the app stays up to date
 
 1. **The page.** The app looks for a new version at every start & takes it by itself.
 2. **The list.** At every start it reads `list.json`.
 3. **The services.** At every start it asks Kilo, AI Horde & Pollinations which free models they offer now. New ones appear by themselves.
-4. **The finder.** Settings, Services, "Find new free services" reads six public lists of free AI services. It tests every service that is new with two small sums & shows those that work. The user decides about each one, because chats would go there.
+4. **New companies** come last in Auto. A switch in Settings, Services keeps them out.
 
 ## Pocket AI API
 

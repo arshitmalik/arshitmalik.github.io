@@ -44,7 +44,7 @@ const fail = async (r, m) => {
   if (r.status === 429 || r.status === 402) { const s = /retry (?:after|in) (\d+) ?s/i.exec(t); w = ra ? ra * 1e3 : s ? +s[1] * 1e3 : /per day|daily|a day|per year/i.test(low) ? 36e5 : 6e4; whole = !/upstream|provider returned|capacity|for this model|this model/i.test(low); }
   else if (r.status === 404 || r.status === 400 || r.status === 422) { w = 9e5; if (m.g === 'new' && r.status === 404) { m.off = true; (S.gone404 = S.gone404 || {})[m.id] = T(); } } else if (r.status === 401 || r.status === 403) { w = 36e5; whole = !/model/i.test(low); } else w = 45e3;
   w = Math.min(w, 432e5); S.cool[whole ? '@' + m.h : m.id] = T() + w; note(m, 0, r.status === 429 || r.status === 402 ? 'limit' : r.status === 404 ? 'gone' : 'error ' + r.status); if (whole) S.cool['@' + m.h] = T() + w;
-  throw err(r.status === 429 || r.status === 402 ? 'limit' : 'http', 'HTTP ' + r.status, { status: r.status, body: t });
+  throw err(r.status === 429 || r.status === 402 ? 'limit' : 'http', 'HTTP ' + r.status, { status: r.status, body: t, wait: ra * 1e3 || w });
 };
 
 /* one request to one model */

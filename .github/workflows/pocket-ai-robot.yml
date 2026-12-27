@@ -1,0 +1,47 @@
+# The daily check of Pocket AI. It needs nobody: it tests all models, repairs the list & takes in new free services.
+# It uses no ready-made parts of other people, because those get too old after some years.
+# To stop it for good, delete this file.
+name: Pocket AI daily check
+on:
+  schedule:
+    - cron: '47 21 * * *'   # 3:17 am in India: the daily check
+    - cron: '17 2 * * *'    # 7:47 am: works only when GitHub skipped the night
+    - cron: '47 8 * * *'    # 2:17 pm: the last reserve of the day
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['source/robot/*.mjs', 'source/robot/prompt.txt', '.github/workflows/pocket-ai-robot.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: pocket-ai-robot
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Test all models & renew the list
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          START: ${{ github.event.schedule || github.event_name }}
+        run: |
+          set -u
+          for i in 1 2 3; do git clone --quiet --depth 20 "https://github.com/${GITHUB_REPOSITORY}.git" project && break; rm -rf project; sleep 30; done
+          cd project || { echo "::warning::The project could not be read. The next start tries again."; exit 0; }
+          node --version
+          # the program gets no key of the project
+          env -u TOKEN START="$START" timeout 5400 node source/robot/robot.mjs || echo "::warning::The robot stopped early. The old list stays, & the next start tries again."
+          git config user.name "Pocket AI robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in pocket-ai/list.json pocket-ai/status.json source/robot/state.json source/robot/report.md; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+          git commit --quiet -m "Daily check: $(cat /tmp/robot-line.txt 2>/dev/null || echo done)"
+          # somebody else saved something at the same time? Then both stay; only in its own four files the robot wins
+          for i in 1 2 3 4 5; do
+            git pull --quiet --rebase -X theirs origin main && git push --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main && echo "Saved." && break
+            sleep $((i * 8))
+          done
+          # the web page is built again from the new files
+          curl -sS -o /dev/null -w "Page build: %{http_code}\n" -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" || true

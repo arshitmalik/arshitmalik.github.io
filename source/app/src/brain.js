@@ -55,10 +55,13 @@ export const ROUTE = {
   picq:  [['super', 1], ['gem26', 0], ['part', 1], ['omni', 1], ['miniv', 1], ['qwen38', 0]],
   long:  [['super', 0], ['int4', 1], ['part', 1], ['beam', 1], ['light', 0], ['gem26', 0], ['solar', 0], ['flm', 0], ['step', 0], ['kauto', 0], ['orfree', 0]]
 };
-const usable = m => m && !m.off; const cands = r => r.map(([id, t]) => ({ m: byId(id), think: !!t })).filter(c => usable(c.m));
+const usable = m => m && !m.off;
+/* Models that the daily robot took in by itself. They stand behind the ones that I measured: first new models of known services, then new services. The better ones come first */
+export const extras = pic => { const co = m => (host(m) || {}).auto ? 1 : 0, good = m => (m.q || 0) / (m.qn || 20); return all().filter(m => m.auto && usable(m) && (!pic || m.see) && !(co(m) && S() && S().set && S().set.find === 0)).sort((a, b) => co(a) - co(b) || good(b) - good(a) || (a.s || 99) - (b.s || 99)).slice(0, 8); };
+const cands = r => r.map(([id, t]) => ({ m: byId(id), think: !!t })).filter(c => usable(c.m));
 /* the list for one question; a model that the user picked comes first, & Auto follows only when it does not answer */
 export const pick = (choice, L, o = {}) => {
-  const kind = o.pic ? (L.hard || o.think ? 'picq' : 'pic') : o.think ? 'think' : L.hard ? 'hard' : L.long || o.size > 5000 ? 'long' : L.study ? 'study' : 'chat'; let list = cands(ROUTE[kind]); if (o.size > 5000) list = list.filter(c => (host(c.m).max || 1e6) >= Math.min(o.size, 20000) && !host(c.m).chars);
+  const kind = o.pic ? (L.hard || o.think ? 'picq' : 'pic') : o.think ? 'think' : L.hard ? 'hard' : L.long || o.size > 5000 ? 'long' : L.study ? 'study' : 'chat'; let list = cands(ROUTE[kind]); const mix = list.findIndex(c => c.m.id === 'kauto'); list.splice(mix < 0 ? list.length : mix, 0, ...extras(!!o.pic).map(m => ({ m, think: false }))); if (o.size > 5000) list = list.filter(c => (host(c.m).max || 1e6) >= Math.min(o.size, 20000) && !host(c.m).chars);
   if (!o.pic) for (const x of S().own || []) if (x.auto) { const e = byId('own:' + x.id); if (e) list.push({ m: e, think: false }); }
   const m = choice && choice !== 'auto' && choice !== 'team' ? byId(choice) : null;
   if (m) { const th = o.think || (L.hard && m.tk === 1); list = [{ m, think: !!th }].concat(o.only ? [] : list.filter(c => c.m.id !== m.id)); }
