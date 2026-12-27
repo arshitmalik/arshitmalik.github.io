@@ -32,7 +32,7 @@ It starts every night at 21:47 UTC (3:17 am in India) on GitHub's computers. Two
 5. **Two free AI models read the help pages** & write names, limits & privacy notes with the instructions in [`prompt.txt`](source/robot/prompt.txt). Both must agree, & a program checks every value. An AI model never writes program code here.
 6. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
 
-When more than half of all models fail at once, the fault is more likely on the robot's side, so it switches nothing off. When the robot is silent for 36 hours, the app does the daily test on the device of the user.
+When more than half of all services are silent at once, the fault is more likely on the robot's side, so it switches nothing off. A service can also lock out GitHub's computers & still answer a phone. So the app asks such a service itself once a day, & keeps it when it answers there. When the robot is silent for 36 hours, the app does the daily test on the device of the user.
 
 ## How the app stays up to date
 

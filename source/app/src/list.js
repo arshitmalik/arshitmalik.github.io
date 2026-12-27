@@ -1,6 +1,6 @@
 /* The small online list of services. It is signed, so nobody else can change where questions go. */
 import { HOSTS, MODELS } from './models.js';
-import { getJson, env } from './net.js';
+import { getJson, env, lost } from './net.js';
 import { unb64, utf } from './core.js';
 import { CFG } from './tools.js';
 import { ROUTE } from './brain.js';
@@ -14,14 +14,19 @@ export const verify = (text, sig, key = env.testKey || N) => { try { const n = B
 /* what the list may change: switch models off, change a model's name at its service, add services & models */
 /* the list can also hold: cfg (addresses of the helpers), route (order of the models), msg (one short notice for the user) */
 export const apply = L => { if (!L || !L.v) return; for (const m of MODELS) if (m.out) m.off = m.out = false;   /* a newer list can also switch a model on again */ for (const [k, v] of Object.entries(L.hosts || {})) HOSTS[k] = Object.assign({}, HOSTS[k], v); for (const x of L.models || []) { const m = MODELS.find(y => y.id === x.id); if (m) Object.assign(m, x); else if (HOSTS[x.h]) MODELS.push(Object.assign({ size: '', tk: 0, g: 'mix', d: '' }, x)); } if (L.cfg) Object.assign(CFG, L.cfg); if (L.route) Object.assign(ROUTE, L.route); for (const id of L.off || []) { const m = MODELS.find(y => y.id === id); if (m) m.off = m.out = true; } };
+/* The robot works on a computer of GitHub. A service can lock out that computer & still answer this device. So the device has the last word:
+   what gave a right answer here in the last 2 days stays on. A service that gave the robot nothing at all is "lost": this device asks it once a day.
+   "stop" in the list is stronger: what stands there stays off everywhere */
+const LATE = 1728e5, stops = L => new Set((L && L.stop) || []);
+export const mine = (S, L) => { const no = stops(L), H = lost().filter(h => (S.here || {})[h] > Date.now() - LATE); for (const m of MODELS) { const o = (S.ok || {})[m.id]; if (m.out && !no.has(m.id) && (H.includes(m.h) || (o && o.r && Date.now() - o.t < LATE))) m.off = m.out = false; } };
 /* the copy that is kept on the device is checked again at every start */
-export const useStored = S => { const l = S.list; if (!l) return false; if (!l.raw || !(WEB && l.own) && !verify(l.raw, l.sig)) { S.list = null; return false; } try { apply(JSON.parse(l.raw)); return true; } catch (e) { S.list = null; return false; } };
+export const useStored = S => { const l = S.list; if (!l) return false; if (!l.raw || !(WEB && l.own) && !verify(l.raw, l.sig)) { S.list = null; return false; } try { const L = JSON.parse(l.raw); apply(L); mine(S, L); return true; } catch (e) { S.list = null; return false; } };
 /* the hosted app has its list beside the page. A robot in the project can renew it every day: then the fresh copy is at GitHub's file server */
 const sites = () => { const m = /^([\w-]+)\.github\.io$/.exec(location.hostname), d = location.pathname.replace(/[^/]*$/, ''); return ['list.json'].concat(m ? ['https://raw.githubusercontent.com/' + m[1] + '/' + m[0] + '/main' + d + 'list.json'] : []); };
-const siteList = async S => { let best = null, answered = false; for (const u of sites()) try { const L = JSON.parse(await getJson(u, 8000, { text: 1, raw: 1, headers: {}, fresh: 1 })); answered = true; if (L && L.v && L.n && (!best || L.n > best.n)) best = L; if (best && !best.robot) break; } catch (e) {} if (!answered) return ''; if (!best) return 'same'; const old = S.list, isNew = !old || old.n < best.n; if (old && old.n > best.n) return 'same'; S.list = { n: best.n, d: best.d, msg: best.msg || '', run: best.run || null, raw: JSON.stringify(best), own: 1, got: Date.now() }; if (isNew) apply(best); return isNew ? 'new' : 'same'; };
+const siteList = async S => { let best = null, answered = false; for (const u of sites()) try { const L = JSON.parse(await getJson(u, 8000, { text: 1, raw: 1, headers: {}, fresh: 1 })); answered = true; if (L && L.v && L.n && (!best || L.n > best.n)) best = L; if (best && !best.robot) break; } catch (e) {} if (!answered) return ''; if (!best) return 'same'; const old = S.list, isNew = !old || old.n < best.n; if (old && old.n > best.n) return 'same'; S.list = { n: best.n, d: best.d, msg: best.msg || '', run: best.run || null, raw: JSON.stringify(best), own: 1, got: Date.now() }; if (isNew) { apply(best); mine(S, best); } return isNew ? 'new' : 'same'; };
 export const refreshList = async (S, force) => {
   if (WEB) { const r = await siteList(S); if (r) return r; }   // a very small file, so it is read at every start
   if (S.list && !force && Date.now() - (S.list.got || 0) < 2e7) return 'same';
-  for (const u of URLS) { if (!/^https/.test(u) && !env.test) continue; try { const j = JSON.parse(await getJson(env.test ? 'list' : u, 8000, { text: 1 })), raw = typeof j.list === 'string' ? j.list : ''; if (!raw || !verify(raw, j.sig)) continue; const L = JSON.parse(raw); if (S.list && S.list.n > L.n) return 'same'; const isNew = !S.list || S.list.n !== L.n; S.list = { n: L.n, d: L.d, msg: L.msg || '', raw, sig: j.sig, got: Date.now() }; if (isNew) apply(L); return isNew ? 'new' : 'same'; } catch (e) {} }
+  for (const u of URLS) { if (!/^https/.test(u) && !env.test) continue; try { const j = JSON.parse(await getJson(env.test ? 'list' : u, 8000, { text: 1 })), raw = typeof j.list === 'string' ? j.list : ''; if (!raw || !verify(raw, j.sig)) continue; const L = JSON.parse(raw); if (S.list && S.list.n > L.n) return 'same'; const isNew = !S.list || S.list.n !== L.n; S.list = { n: L.n, d: L.d, msg: L.msg || '', raw, sig: j.sig, got: Date.now() }; if (isNew) { apply(L); mine(S, L); } return isNew ? 'new' : 'same'; } catch (e) {} }
   return 'none';
 };

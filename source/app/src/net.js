@@ -124,6 +124,9 @@ export const run = (cands, msgs, o) => new Promise((ok, no) => {
   next();
 });
 
+/* services whose models are all switched off by the list */
+export const lost = () => [...new Set(MODELS.map(m => m.h))].filter(h => MODELS.every(m => m.h !== h || m.out));
+
 /* ---------- live lists ---------- */
 export const getJson = async (u, ms = 9000, opt = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await via(env.test && !opt.raw ? env.test + '/get?u=' + encodeURIComponent(u) : u, Object.assign({ signal: c.signal, referrerPolicy: 'no-referrer', headers: opt.headers || {} }, opt.fresh ? { cache: 'no-cache' } : {})); if (!r.ok) throw err('http', 'HTTP ' + r.status, { status: r.status }); return opt.text ? await r.text() : await r.json(); } finally { clearTimeout(t); } };
 export const live = async () => {
