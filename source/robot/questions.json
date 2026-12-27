@@ -1,0 +1,102 @@
+[
+{
+"q": "How many integers from 1 to 1000 are divisible by none of 3, 5 and 7?",
+"a": 457,
+"tol": 0
+},
+{
+"q": "Evaluate the definite integral of x*sin(x)/(1+cos^2(x)) from 0 to pi. Give a decimal value to 3 places.",
+"a": 2.4674011002723395,
+"tol": 0.004
+},
+{
+"q": "A ball is thrown at 20 m/s at 60 degrees above the horizontal from the top of a 40 m high tower. Take g = 10 m/s^2 and ignore air resistance. How far from the foot of the tower does it land, in metres (1 decimal place)?",
+"a": 50.48675597924279,
+"tol": 0.15
+},
+{
+"q": "Let A = [[2,1],[1,1]]. What is the trace of A^10?",
+"a": 15127,
+"tol": 0
+},
+{
+"q": "A bag has 5 red, 4 blue and 3 green balls. Three balls are drawn without replacement. What is the probability that all three have different colours? Give a decimal to 3 places.",
+"a": 0.2727272727272727,
+"tol": 0.002
+},
+{
+"q": "What is the pH of 0.1 M acetic acid if Ka = 1.8 x 10^-5? Give 2 decimal places.",
+"a": 2.8752770615501357,
+"tol": 0.02
+},
+{
+"q": "An infinite ladder network has a 1 ohm resistor in series in every section, and a 2 ohm resistor across the line in every section. What is the equivalent resistance in ohms?",
+"a": 2,
+"tol": 0.001
+},
+{
+"q": "How many times is the digit 7 written when you write all whole numbers from 1 to 1000?",
+"a": 300,
+"tol": 0
+},
+{
+"q": "What is the sum of all real roots of |x-2|^2 + |x-2| - 2 = 0?",
+"a": 4,
+"tol": 0
+},
+{
+"q": "Find the sum 1*2 + 2*3 + 3*4 + ... + 50*51.",
+"a": 44200,
+"tol": 0
+},
+{
+"q": "A solid sphere rolls without slipping from rest down an incline from a vertical height of 7 m. Take g = 10 m/s^2. What is its speed at the bottom in m/s?",
+"a": 10,
+"tol": 0.05
+},
+{
+"q": "In how many arrangements of the letters of MISSISSIPPI are no two S's next to each other?",
+"a": 7350,
+"tol": 0
+},
+{
+"q": "Find the area enclosed between the curves y = x^2 and y = 2x - x^2. Give a decimal to 3 places.",
+"a": 0.3333333333333333,
+"tol": 0.002
+},
+{
+"q": "What is the de Broglie wavelength of an electron accelerated from rest through 100 V, in angstrom? Give 2 decimal places.",
+"a": 1.2269999999999999,
+"tol": 0.015
+},
+{
+"q": "What is the remainder when 7^100 is divided by 13?",
+"a": 9,
+"tol": 0
+},
+{
+"q": "Three pipes A, B and C fill a tank in 6, 8 and 12 hours. All three are opened together, but C is closed after 1 hour. How many hours in total does it take to fill the tank? Give 2 decimal places.",
+"a": 3.1428571428571432,
+"tol": 0.02
+},
+{
+"q": "Four fair dice are rolled. In how many of the 1296 outcomes is the sum exactly 14?",
+"a": 146,
+"tol": 0
+},
+{
+"q": "For the cell Zn | Zn2+ (0.01 M) || Cu2+ (1 M) | Cu at 298 K, the standard cell potential is 1.10 V. What is the cell potential in volts? Give 2 decimal places.",
+"a": 1.1591,
+"tol": 0.006
+},
+{
+"q": "A first-order reaction is 75% complete in 32 minutes. What is its half-life in minutes?",
+"a": 16,
+"tol": 0.05
+},
+{
+"q": "How many zeros are there at the end of 200! ?",
+"a": 49,
+"tol": 0
+}
+]

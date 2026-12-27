@@ -1,12 +1,41 @@
-# First try: does GitHub accept a timetable from here? It only runs when somebody starts it by hand.
-name: Pocket AI robot
+# The daily check of Pocket AI. It needs nobody: it tests all models, repairs the list & takes in new free services.
+# It uses no ready-made parts of other people, because those get too old after some years.
+# To stop it for good, delete this file.
+name: Pocket AI robot test
 on:
   workflow_dispatch:
+  push:
+    branches: [robot-test]
+    paths: ['source/robot/*.mjs', 'source/robot/prompt.txt', '.github/workflows/pocket-ai-robot.yml']
 permissions:
   contents: write
+  pages: write
+concurrency:
+  group: pocket-ai-robot-test
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 100
     steps:
-      - run: node --version
+      - name: Test all models & renew the list
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          START: ${{ github.event.schedule || github.event_name }}
+        run: |
+          set -u
+          git clone --quiet --depth 20 --branch robot-test "https://github.com/${GITHUB_REPOSITORY}.git" project && cd project
+          node --version
+          # the program gets no key of the project
+          env -u TOKEN START="$START" node source/robot/robot.mjs || echo "::warning::The robot stopped early. The old list stays, & the next start tries again."
+          git config user.name "Pocket AI robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pocket-ai/list.json pocket-ai/status.json source/robot/state.json source/robot/report.md
+          if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+          git commit --quiet -m "Daily check: $(cat /tmp/robot-line.txt 2>/dev/null || echo done)"
+          for i in 1 2 3 4 5; do
+            git pull --quiet --rebase origin robot-test && git push --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:robot-test && echo "Saved." && break
+            sleep $((i * 8))
+          done
+          # the web page is built again from the new files
+          curl -sS -o /dev/null -w "Page build: %{http_code}\n" -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" || true

@@ -4,7 +4,7 @@
    or one after the other (window.PAI_SYNC: everything is ready before the page counts as loaded). */
 import { env, run, byId, all, label, host, resting, getJson, live } from './net.js';
 import { HOSTS } from './models.js';
-import { ROUTE, look, gather, words } from './brain.js';
+import { ROUTE, extras, look, gather, words } from './brain.js';
 import * as tools from './tools.js';
 import { apply } from './list.js';
 import { hook } from './door.js';
@@ -61,7 +61,7 @@ const choose = (q, L, size, notes) => {
   for (const w of want) { const p = PRESET[clear(w)]; if (p != null) { kind = kind || p; continue; } const r = find(w); if (r.length) picked.push(...r.filter(m => !picked.includes(m))); else notes.push('The model "' + w + '" is not known, so another one was used.'); }
   if (!kind) kind = pic ? (L.hard || think ? 'picq' : 'pic') : think ? 'think' : L.hard ? 'hard' : L.long || size > 5000 ? 'long' : L.study ? 'study' : 'chat'; else if (pic && !/^pic/.test(kind)) kind = kind === 'think' || kind === 'hard' ? 'picq' : 'pic';
   const only = yes(q.only) || (q.fallback != null && no(q.fallback)), skip = names(q.skip).flatMap(x => find(x).map(m => m.id)), route = kind === 'fast' ? FAST : ROUTE[kind] || ROUTE.chat;
-  let C = route.map(([id, t]) => ({ m: byId(id), think: think == null ? !!t : !!think })); if (q.own) C.unshift({ m: byId('own:api'), think: !!think }); C = picked.map(m => ({ m, think: think == null ? !!(L.hard && m.tk === 1) || m.tk === 2 : !!think })).concat(only && (picked.length || q.own) ? (q.own ? C.slice(0, 1) : []) : C);
+  let C = [...route, ...extras(/^pic/.test(kind)).map(m => [m.id, 0])].map(([id, t]) => ({ m: byId(id), think: think == null ? !!t : !!think })); if (q.own) C.unshift({ m: byId('own:api'), think: !!think }); C = picked.map(m => ({ m, think: think == null ? !!(L.hard && m.tk === 1) || m.tk === 2 : !!think })).concat(only && (picked.length || q.own) ? (q.own ? C.slice(0, 1) : []) : C);
   C = C.filter(c => c.m && !skip.includes(c.m.id) && (picked.includes(c.m) || !c.m.off)); if (think === 0) C = C.filter(c => c.m.tk !== 2).concat(C.filter(c => c.m.tk === 2)); if (pic) C = C.filter(c => c.m.see || c.m.id === 'own:api'); if (size > 5000) C = C.filter(c => c.m.id === 'own:api' || ((host(c.m).max || 1e6) >= Math.min(size, 20000) && !host(c.m).chars)); if (yes(q.private)) C = C.filter(c => c.m.id === 'own:api' || /does not store/.test(host(c.m).log || '')); if (globalThis.PAI_SYNC) C = C.filter(c => !(host(c.m) || {}).g);
   const seen = new Set(); C = C.filter(c => { const k = c.m.id + (c.think ? 1 : 0); return seen.has(k) ? false : seen.add(k); }); const t = num(q.tries, 1, 20); if (globalThis.PAI_SYNC && !t) { const by = {}; C = C.filter(c => picked.includes(c.m) || (by[c.m.h] = (by[c.m.h] || 0) + 1) < 3); } return C.slice(0, t || (globalThis.PAI_SYNC ? 6 : 12));
 };
@@ -159,7 +159,7 @@ export const work = async (q, sig, notes) => {
 
 /* the notes between two calls: which service rests, & the live list */
 const load = z => { let o = {}; try { o = JSON.parse(z || '{}') || {}; } catch (e) {} const n = T(), cool = {}, use = {}; for (const k in o.cool || {}) if (o.cool[k] > n && o.cool[k] < n + 4.4e7) cool[k] = o.cool[k]; for (const k in o.use || {}) if (Array.isArray(o.use[k])) { const a = o.use[k].filter(t => t > n - 36e5 && t <= n); if (a.length) use[k] = a.slice(-200); } else if (k === 'pages') use[k] = o.use[k]; return { use, cool, ok: {}, own: [], facts: [], seen: {}, set: { mem: 0, search: 1 }, list: o.list || null, chats: o.chats && typeof o.chats === 'object' && !Array.isArray(o.chats) ? o.chats : {} }; };
-const newList = async S => { const l = S.list; if (l && T() - (l.got || 0) < 216e5) return; try { const L = await getJson(SITE + 'list.json', 7000, { raw: 1 }); if (L && L.v && (!l || L.n >= l.n)) S.list = { n: L.n, L, got: T() }; } catch (e) {} };
+const newList = async S => { const l = S.list; if (l && T() - (l.got || 0) < 216e5) return; const g = /^https:\/\/([\w-]+)\.github\.io\/(.*)$/.exec(SITE), from = [SITE + 'list.json'].concat(g ? ['https://raw.githubusercontent.com/' + g[1] + '/' + g[1] + '.github.io/main/' + g[2] + 'list.json'] : []); const got = await Promise.all(from.map(u => getJson(u, 7000, { raw: 1 }).catch(() => null))), L = got.filter(x => x && x.v && x.n).sort((a, b) => b.n - a.n)[0]; if (L && (!l || L.n >= l.n)) S.list = { n: L.n, L, got: T() }; };
 
 /* P = what the page of the shortcut hands over: { q: request, z: notes, sync, test, done } */
 export const start = async P => {

@@ -205,6 +205,8 @@ aside{width:304px;flex:none;background:var(--wash);display:flex;flex-direction:c
 .mod b{font-weight:650}.mod b small{font-weight:400;color:var(--soft);font-size:14px}
 .mod p{margin:1px 0 0;font-size:14.500px;line-height:1.350;color:var(--soft)}
 .tags{display:flex;gap:5px 10px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--soft);align-items:center}
+.tags .next{color:var(--link);font-weight:600}
+.daily{display:flex;align-items:center;gap:13px;min-height:60px;padding:9px 14px;margin:0 0 12px;border-radius:17px;color:var(--ink);text-decoration:none;border:1.5px solid transparent;background:linear-gradient(var(--card,var(--paper)),var(--card,var(--paper))) padding-box,linear-gradient(100deg,#29d3ff,#5d6bff 30%,#b14bff 55%,#ff4fa3 78%,#ffb04a) border-box}.daily svg{color:var(--link);flex:none}.daily b,.daily small{display:block}.daily small{color:var(--soft);font-size:14px}.daily .go{margin-inline-start:auto;font-size:26px;line-height:1;color:var(--soft)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block;margin-inline-end:5px}
 .dot.g{background:var(--good)}.dot.y{background:#d79016}.dot.r{background:var(--bad)}
 .mod .pickd{color:var(--link);margin-top:7px}
