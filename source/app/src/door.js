@@ -8,7 +8,10 @@ const open = () => box = box || new Promise(ok => {
   addEventListener('message', on); f.srcdoc = '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><script>' + CODE + '</scr' + 'ipt>'; document.documentElement.append(f);
 });
 const stopped = () => new DOMException('stopped', 'AbortError');
+/* the API page of the shortcut can put its own way of asking here */
+export const hook = { ask: null };
 export const via = async (u, o = {}) => {
+  if (hook.ask) return hook.ask(u, o);
   if (!WEB || new URL(u, location.href).origin === location.origin || /^(blob|data):/.test(u)) return fetch(u, o);
   const sig = o.signal; if (sig && sig.aborted) throw stopped(); const w = await open(); if (!w) { door.bare++; return fetch(u, o); } if (sig && sig.aborted) throw stopped(); door.used++;
   return new Promise((ok, no) => {

@@ -4,7 +4,7 @@ import { getJson, env } from './net.js';
 import { unb64, utf } from './core.js';
 import { CFG } from './tools.js';
 import { ROUTE } from './brain.js';
-import { WEB } from './web.js';
+import { WEB } from './door.js';
 export const URLS = ['@@LIST@@'];
 const N = '@@KEY@@';
 const K = Uint32Array.from('428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5 d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174 e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da 983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967 27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85 a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070 19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3 748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2'.split(' ').map(x => parseInt(x, 16)));
@@ -13,15 +13,15 @@ export const sha256 = m => { const l = m.length, n = ((l + 8 >> 6) + 1) * 64, b 
 export const verify = (text, sig, key = env.testKey || N) => { try { const n = BigInt('0x' + key), k = key.length / 2; let s = BigInt('0x' + [...unb64(sig)].map(x => x.toString(16).padStart(2, '0')).join('')); if (s >= n) return false; let r = s; for (let i = 0; i < 16; i++) r = r * r % n; r = r * s % n; const want = '0001' + 'ff'.repeat(k - 54) + '00' + '3031300d060960864801650304020105000420' + sha256(utf(text)); return r.toString(16).padStart(k * 2, '0') === want; } catch (e) { return false; } };
 /* what the list may change: switch models off, change a model's name at its service, add services & models */
 /* the list can also hold: cfg (addresses of the helpers), route (order of the models), msg (one short notice for the user) */
-export const apply = L => { if (!L || !L.v) return; for (const [k, v] of Object.entries(L.hosts || {})) HOSTS[k] = Object.assign({}, HOSTS[k], v); for (const x of L.models || []) { const m = MODELS.find(y => y.id === x.id); if (m) Object.assign(m, x); else if (HOSTS[x.h]) MODELS.push(Object.assign({ size: '', tk: 0, g: 'mix', d: '' }, x)); } if (L.cfg) Object.assign(CFG, L.cfg); if (L.route) Object.assign(ROUTE, L.route); for (const id of L.off || []) { const m = MODELS.find(y => y.id === id); if (m) m.off = m.out = true; } };
+export const apply = L => { if (!L || !L.v) return; for (const m of MODELS) if (m.out) m.off = m.out = false;   /* a newer list can also switch a model on again */ for (const [k, v] of Object.entries(L.hosts || {})) HOSTS[k] = Object.assign({}, HOSTS[k], v); for (const x of L.models || []) { const m = MODELS.find(y => y.id === x.id); if (m) Object.assign(m, x); else if (HOSTS[x.h]) MODELS.push(Object.assign({ size: '', tk: 0, g: 'mix', d: '' }, x)); } if (L.cfg) Object.assign(CFG, L.cfg); if (L.route) Object.assign(ROUTE, L.route); for (const id of L.off || []) { const m = MODELS.find(y => y.id === id); if (m) m.off = m.out = true; } };
 /* the copy that is kept on the device is checked again at every start */
 export const useStored = S => { const l = S.list; if (!l) return false; if (!l.raw || !(WEB && l.own) && !verify(l.raw, l.sig)) { S.list = null; return false; } try { apply(JSON.parse(l.raw)); return true; } catch (e) { S.list = null; return false; } };
 /* the hosted app has its list beside the page. A robot in the project can renew it every day: then the fresh copy is at GitHub's file server */
 const sites = () => { const m = /^([\w-]+)\.github\.io$/.exec(location.hostname), d = location.pathname.replace(/[^/]*$/, ''); return ['list.json'].concat(m ? ['https://raw.githubusercontent.com/' + m[1] + '/' + m[0] + '/main' + d + 'list.json'] : []); };
 const siteList = async S => { let best = null, answered = false; for (const u of sites()) try { const L = JSON.parse(await getJson(u, 8000, { text: 1, raw: 1, headers: {}, fresh: 1 })); answered = true; if (L && L.v && L.n && (!best || L.n > best.n)) best = L; if (best && !best.robot) break; } catch (e) {} if (!answered) return ''; if (!best) return 'same'; const old = S.list, isNew = !old || old.n < best.n; if (old && old.n > best.n) return 'same'; S.list = { n: best.n, d: best.d, msg: best.msg || '', raw: JSON.stringify(best), own: 1, got: Date.now() }; if (isNew) apply(best); return isNew ? 'new' : 'same'; };
 export const refreshList = async (S, force) => {
-  if (S.list && !force && Date.now() - (S.list.got || 0) < (WEB ? 2e4 : 2e7)) return 'same';
-  if (WEB) { const r = await siteList(S); if (r) return r; }
+  if (WEB) { const r = await siteList(S); if (r) return r; }   // a very small file, so it is read at every start
+  if (S.list && !force && Date.now() - (S.list.got || 0) < 2e7) return 'same';
   for (const u of URLS) { if (!/^https/.test(u) && !env.test) continue; try { const j = JSON.parse(await getJson(env.test ? 'list' : u, 8000, { text: 1 })), raw = typeof j.list === 'string' ? j.list : ''; if (!raw || !verify(raw, j.sig)) continue; const L = JSON.parse(raw); if (S.list && S.list.n > L.n) return 'same'; const isNew = !S.list || S.list.n !== L.n; S.list = { n: L.n, d: L.d, msg: L.msg || '', raw, sig: j.sig, got: Date.now() }; if (isNew) apply(L); return isNew ? 'new' : 'same'; } catch (e) {} }
   return 'none';
 };

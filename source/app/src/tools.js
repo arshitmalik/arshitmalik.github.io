@@ -28,7 +28,7 @@ export const parseBing = t => {
 export const parseBrave = t => {
   const b = front(t)[1].replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, ''), o = [], cut = b.search(/\n---\s*\n/), main = cut < 0 ? b : b.slice(0, cut), re = /\[(?:!\[[^\]]*\]\([^)]*\))?\s*\n+([^\n]+)\n+(?:([^\n]+)\n+([^\n]+)\n+)?\]\((\S+?)\)\s*([\s\S]*?)(?=\n\s*\[|\n---|\n#+ |$)/g; let m;
   while ((m = re.exec(main))) {
-    const old = !!m[3], title = md2(old ? m[3] : m[1]), path = old ? md2(m[2]) : ''; let u = m[4], s = md2(m[5].trim().split(/\n\n/)[0]).slice(0, 420), d = ''; const w = /^(\w+ \d{1,2}, \d{4}|\d+ \w+ ago)\s*(?:-\s*|$)/.exec(s); if (w) { d = w[1]; s = s.slice(w[0].length); } const ago = /\n\s*(\d+ \w+ ago)\s*$/.exec(m[5].trim()); if (ago && !d) d = ago[1];
+    const old = !!m[3], title = md2(old ? m[3] : m[1]), path = old ? md2(m[2]) : ''; let u = m[4][0] === '/' ? 'https://search.brave.com' + m[4] : m[4], s = md2(m[5].trim().split(/\n\n/)[0]).slice(0, 420), d = ''; const w = /^(\w+ \d{1,2}, \d{4}|\d+ \w+ ago)\s*(?:-\s*|$)/.exec(s); if (w) { d = w[1]; s = s.slice(w[0].length); } const ago = /\n\s*(\d+ \w+ ago)\s*$/.exec(m[5].trim()); if (ago && !d) d = ago[1];
     const last = title.split(/\s[|\u2013\u2014-]\s/).pop(), h = /brave\.com/.test(u) ? (/^(?:https?:\/\/)?(?:www\.)?([\w.-]+\.\w+)/.exec(path) || [])[1] || (last && last !== title && last.length < 40 ? last : 'Brave Search') : site(u); if (title && !/\/(images|videos|news)\?/.test(u)) o.push({ t: title, u, s, d, h });
   }
   const qa = cut < 0 ? '' : md2(b.slice(cut).replace(/\[\s*\n+[^\]]*\]\([^)]*\)/g, ' ').replace(/^\s*---\s*/, '')); const best = qa || (o.length ? '' : md2(main)); return Object.assign(o, { top: /reddit|discord|subreddit/i.test(best.slice(0, 1100)) ? '' : best.slice(0, 1100) });
@@ -41,7 +41,7 @@ export const parseHeads = t => {
   return o;
 };
 const DEAD = /^(access denied|attention required|just a moment|are you a human|page not found|error|40[34]|robot check|captcha)/i, uniq = a => { const s = new Set(); return a.filter(x => { if (DEAD.test(x.t)) return false; const k = (x.h + x.t).toLowerCase().replace(/\W/g, '').slice(0, 60); return s.has(k) ? false : s.add(k); }); };
-const within = (ps, ms) => Promise.all(ps.map(p => Promise.race([Promise.resolve(p).catch(() => []), sleep(ms).then(() => [])])));
+const within = (ps, ms) => Promise.all(ps.map(p => globalThis.PAI_SYNC ? Promise.resolve(p).catch(() => []) : Promise.race([Promise.resolve(p).catch(() => []), sleep(ms).then(() => [])])));
 
 /* the lines of a long text that have to do with the question (numbers count extra) */
 export const excerpt = (t, q, n = 1700) => {
@@ -76,6 +76,8 @@ const STOP = /^(who|what|when|where|why|how|which|is|are|was|were|did|does|do|th
 export const keys = q => { const w = one(q.replace(/[?!"\u201c\u201d]/g, ' ')).split(' '), k = w.filter(x => !STOP.test(x)); let s = (k.length > 1 ? k : w).join(' '); if (/^\s*who (won|wins)\b/i.test(q)) s = s.replace(/^won\s+/i, '') + ' winner'; return s; };
 /* which results have to do with the question at all? Bing sometimes answers with general home pages */
 export const fit = (r, q) => { const w = (keys(q).toLowerCase().match(/[a-z0-9]{2,}|[\u0900-\u097f]{2,}/g) || []).filter(x => !/^(20\d\d|latest|today|news|new|price|live|current|india|indian)$/.test(x)), all = w.length ? w : q.toLowerCase().match(/[a-z0-9\u0900-\u097f]{3,}/g) || [], need = Math.min(2, Math.ceil(all.length * 0.6)); return r.filter(x => { const t = (x.t + ' ' + x.s + ' ' + x.u).toLowerCase(); return all.filter(y => t.includes(y)).length >= need; }); };
+/* titles of error pages that a search tool took for the real page */
+const BROKEN = /^\s*(the request could not be satisfied|access denied|just a moment|attention required|(error )?(403|404|429|5\d\d)\b|page not found|forbidden|are you a robot|verify you are human|security check)/i;
 export const search = async (q, o = {}) => {
   const say = o.say || (() => {}), isNews = /\b(news|headlines?|khabar|samachar|breaking)\b/i.test(q), fresh = /\b(today|now|latest|current|live|yesterday|this week|won|winner|launch|release|20\d\d|price|score|result)\b/i.test(q); let top = '';
   const bing = () => reader('https://www.bing.com/search?q=' + E(keys(q)).replace(/%20/g, '+') + (IN ? '&setlang=en&cc=IN' : '&setlang=en'), 8000).then(parseBing), brave = () => reader('https://search.brave.com/search?q=' + E(q).replace(/%20/g, '+'), 8000).then(parseBrave);
@@ -85,7 +87,7 @@ export const search = async (q, o = {}) => {
     const got = []; await new Promise(ok => { let left = 3; const t = setTimeout(ok, 10500), one1 = p => p.then(r => { if (r.top) top = r.top; const g = fit(r, q); got.push(g.length >= 3 ? g : r.length ? g.concat(r.filter(x => !g.includes(x)).slice(0, 4)) : []); if (g.length >= 4) { clearTimeout(t); setTimeout(ok, 350); } }, () => {}).finally(() => { if (!--left) { clearTimeout(t); ok(); } }); one1(jina(q)); one1(brave()); one1(sleep(2500).then(() => got.some(g => g.length >= 4) ? [] : duckText(q))); });
     got.sort((x, y) => y.length - x.length); w = w.concat(...got); if (!isNews && fresh && w.length < 4) n.push(...await news(q).catch(() => [])); if (!w.length && !n.length) w = w0;
   }
-  const items = uniq(isNews ? n.concat(w.slice(0, 8)) : w.slice(0, 9).concat(d, k.slice(0, fresh ? 2 : 3), n.slice(0, 5))).slice(0, 14); say(items.length); return { q, items, top };
+  const items = uniq(isNews ? n.concat(w.slice(0, 8)) : w.slice(0, 9).concat(d, k.slice(0, fresh ? 2 : 3), n.slice(0, 5))).filter(x => !BROKEN.test(x.t)).slice(0, 14); say(items.length); return { q, items, top };
 };
 export const asContext = (f, from = 0) => f.items.map((x, i) => '[' + (from + i + 1) + '] ' + x.t + ' (' + x.h + (x.d ? ', ' + x.d : '') + ')' + (x.s ? ': ' + x.s : '')).join('\n') + (f.top ? '\nFrom the top of the results page: ' + f.top : '');
 

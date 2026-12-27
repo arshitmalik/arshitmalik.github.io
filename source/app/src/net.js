@@ -54,20 +54,23 @@ export const request = async (m, msgs, o) => {
   if (H.chars) { ms = o.mini ? [{ role: 'system', content: o.mini }].concat(ms.slice(ms[0].role === 'system' ? 1 : 0)) : ms; if (ms.reduce((a, x) => a + size(x), 0) > H.chars) { ms = [ms[0], ms[ms.length - 1]]; if (o.whole !== false && msgs.length > 3 || ms.reduce((a, x) => a + size(x), 0) > H.chars) throw err('long', 'too long for this service'); } }
   (S.use[m.h] = S.use[m.h] || []).push(T()); const on = o.on || {}; on.start && on.start(m);
   if (H.g) return gradio(m, H, ms, o, t0);
-  const body = { model: m.m, messages: ms, max_tokens: Math.min(o.max || 6000, H.out || 1e6), temperature: o.temp == null ? 0.6 : o.temp, stream: true };
+  const body = { model: m.m, messages: ms, max_tokens: Math.min(o.max || 6000, H.out || 1e6), temperature: o.temp == null ? 0.6 : o.temp, stream: !globalThis.PAI_SYNC };
   if (H.tk === 'or' && m.tk === 1) { if (!o.think) body.reasoning = { enabled: false }; else if (H.own) body.reasoning = { enabled: true }; } if (H.tk === 'effort') body.reasoning_effort = o.think && m.tk ? 'medium' : 'none'; if (H.own && m.tk !== 1) delete body.reasoning;
   if (H.bare) { delete body.temperature; delete body.stream; }
-  const r = await via(H.own ? H.u.replace(/\/+$/, '').replace(/(\/chat\/completions)?$/, '/chat/completions') : hostUrl(m.h), { method: 'POST', signal: o.signal, referrerPolicy: 'no-referrer', headers: Object.assign({ 'Content-Type': 'application/json' }, H.h || {}), body: JSON.stringify(body) });
+  /* more settings from a request of the API; a service that refuses them is asked again without them */
+  const more = o.params && !H.bare ? o.params(m, H) : null; if (more) Object.assign(body, more);
+  const post = () => via(H.own ? H.u.replace(/\/+$/, '').replace(/(\/chat\/completions)?$/, '/chat/completions') : hostUrl(m.h), { method: 'POST', signal: o.signal, referrerPolicy: 'no-referrer', headers: Object.assign({ 'Content-Type': 'application/json' }, H.h || {}), body: JSON.stringify(body) });
+  let r = await post(); if (more && (r.status === 400 || r.status === 422) && Object.keys(more).length) { o.dropped && o.dropped(m, Object.keys(more)); for (const k in more) delete body[k]; r = await post(); }
   if (!r.ok) return fail(r, m);
-  let raw = '', th = '', id = '', fin = '', ended = false; const push = () => { const c = cutThink(raw), k = th || c.think; if (k && on.think) on.think(k); if (c.text && on.text) on.text(c.text); };
+  let used = null, raw = '', th = '', id = '', fin = '', ended = false; const push = () => { const c = cutThink(raw), k = th || c.think; if (k && on.think) on.think(k); if (c.text && on.text) on.text(c.text); };
   const take = j => {
-    if (j.error) throw err('http', String(j.error.message || j.error).slice(0, 200)); id = j.model || id; const q = j.choices && j.choices[0]; if (!q) return; const d = q.delta || q.message || {}; const c = Array.isArray(d.content) ? d.content.map(x => x.text || '').join('') : d.content || '';
+    if (j.error) throw err('http', String(j.error.message || j.error).slice(0, 200)); id = j.model || id; if (j.usage) used = j.usage; const q = j.choices && j.choices[0]; if (!q) return; const d = q.delta || q.message || {}; const c = Array.isArray(d.content) ? d.content.map(x => x.text || '').join('') : d.content || '';
     const g = d.reasoning_content || d.reasoning || (d.reasoning_details || []).map(x => x.text || x.summary || '').join(''); if (typeof g === 'string' && g) th += g; if (c) raw += c; if (q.finish_reason) fin = q.finish_reason; if (g || c) push();
   };
   if (/event-stream/.test(r.headers.get('content-type') || '') && r.body) { for await (const l of lines(r.body)) { if (l.slice(0, 5) !== 'data:') { if (l[0] === '{') { let j; try { j = JSON.parse(l); } catch (e) { continue; } if (j.error) take(j); } continue; } const d = l.slice(5).trim(); if (d === '[DONE]') ended = true; if (!d || d === '[DONE]') continue; let j; try { j = JSON.parse(d); } catch (e) { continue; } take(j); } }
   else { take(await r.json()); ended = true; }
   if (!fin && !ended) fin = 'cut';   // every service marks the end of an answer, so here the line broke
-  return done(m, raw, th, id, fin, t0);
+  const res = done(m, raw, th, id, fin, t0); if (used) res.usage = used; return res;
 };
 const done = (m, raw, th, id, fin, t0) => {
   const c = cutThink(raw), text = c.text.replace(/\s+$/, ''), think = (th || c.think).trim();
@@ -99,6 +102,8 @@ const gradio = async (m, H, ms, o, t0) => {
 /* ---------- several models: start with the first, add the next when it is silent or fails. The first one that writes, wins ---------- */
 export const run = (cands, msgs, o) => new Promise((ok, no) => {
   const list = []; for (const c of cands) { const m = c.m || c; if (m && !list.some(x => x.m.id === m.id && x.think === !!c.think)) list.push({ m, think: c.m ? !!c.think : !!o.think }); }
+  /* OVHcloud reads only one photo in a question. With more photos it comes last */
+  const l = msgs[msgs.length - 1], many = l && typeof l.content !== 'string' && l.content.filter(x => x.type === 'image_url').length > 1; if (many) list.sort((a, b) => (a.m.h === 'ovh') - (b.m.h === 'ovh'));
   const free = list.filter(c => !resting(c.m)), rest = list.filter(c => resting(c.m)).sort((a, b) => resting(a.m) - resting(b.m)), q = free.concat(rest), tried = [], live = new Map(); let i = 0, lead = null, over = false; const on = o.on || {}, hedge = o.hedge || 7000;
   const end = (f, v) => { if (over) return; over = true; clearInterval(tick); for (const [c, x] of live) if (x !== lead || f === no) c.abort(); f(v); };
   const next = () => {
