@@ -1,0 +1,25 @@
+# The daily test robot of Pocket AI. It is NOT active while it lies in this folder.
+# To switch it on, this file must move to .github/workflows/
+name: Pocket AI robot
+on:
+  schedule:
+    - cron: '47 21 * * *'   # every day at 03:17 in India
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pocket-ai-robot
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: node source/robot/robot.mjs
+      - name: Keep the result
+        run: |
+          git config user.name "Pocket AI robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pocket-ai/list.json source/robot/state.json source/robot/report.md
+          git diff --cached --quiet || git commit -m "Daily test of the models"
+          git push

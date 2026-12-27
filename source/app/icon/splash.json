@@ -1,0 +1,58 @@
+[
+ {
+  "f": "start-393x852.png",
+  "m": "(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-393x852-dark.png",
+  "m": "(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-402x874.png",
+  "m": "(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-402x874-dark.png",
+  "m": "(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-430x932.png",
+  "m": "(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-430x932-dark.png",
+  "m": "(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-440x956.png",
+  "m": "(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-440x956-dark.png",
+  "m": "(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-420x912.png",
+  "m": "(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-420x912-dark.png",
+  "m": "(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-390x844.png",
+  "m": "(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-390x844-dark.png",
+  "m": "(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ },
+ {
+  "f": "start-375x812.png",
+  "m": "(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:light)"
+ },
+ {
+  "f": "start-375x812-dark.png",
+  "m": "(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait) and (prefers-color-scheme:dark)"
+ }
+]

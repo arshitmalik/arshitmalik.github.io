@@ -1,0 +1,13 @@
+{
+  "name": "pocket-ai",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "5.4.624",
+    "temml": "0.14.1"
+  }
+}
