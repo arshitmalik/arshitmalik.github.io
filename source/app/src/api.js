@@ -2,13 +2,13 @@
    One request comes in (a Dictionary as JSON, or plain text), the free services are asked, & one Dictionary goes back.
    It runs in a hidden page of the shortcut, in one of two ways: normal (a silent model is overtaken by the next one),
    or one after the other (window.PAI_SYNC: everything is ready before the page counts as loaded). */
-import { env, run, byId, all, label, host, resting, getJson } from './net.js';
+import { env, run, byId, all, label, host, resting, getJson, live } from './net.js';
 import { HOSTS } from './models.js';
 import { ROUTE, look, gather, words } from './brain.js';
 import * as tools from './tools.js';
 import { apply } from './list.js';
 import { hook } from './door.js';
-import { VERSION, clamp } from './core.js';
+import { VERSION, clamp, sleep } from './core.js';
 import { plain } from './plain.js';
 
 const SITE = '@@SITE@@', T = () => Date.now(), one = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -97,11 +97,13 @@ const quiet = { status() {}, sources() {}, try() {}, lead() {}, think() {}, text
 const WHY = { limit: 'its free limit is reached', time: 'too slow', net: 'not reachable', gone: 'not available', long: 'the text is too long for it', empty: 'empty answer', http: 'error', error: 'error' };
 const fault = e => e.api ? [e.api, e.message] : e.code === 'net' || e.code === 'offline' ? ['offline', 'No service can be reached. Is there an internet connection?'] : e.code === 'stop' ? ['timeout', 'No answer within the time limit. Give a larger "timeout".'] : ['busy', 'All free services were busy or refused. Try again in a minute.'];
 
+/* the free lists that Kilo, AI Horde & Pollinations publish at this moment: models that are newer than this program */
+let asked = null; const fresh = () => asked = asked || (globalThis.PAI_SYNC ? live().catch(() => []) : Promise.race([live().catch(() => []), sleep(9000)]));
 const models = () => all().filter(m => !m.off).map(m => { const H = host(m) || {}, r = resting(m); return { id: m.id, name: label(m), maker: m.by || '', service: H.n || '', photos: !!m.see, thinks: !!m.tk, note: m.d || '', right_answers: m.q != null ? m.q + ' of ' + m.qn : '', seconds: m.s || 0, stores_chats: /does not store/.test(H.log || '') ? 'says no' : 'possible', rests_seconds: Math.ceil(r / 1000) }; });
 const picture = async (q, sig) => { const shape = { square: 'square', '1:1': 'square', portrait: 'portrait', upright: 'portrait', '3:4': 'portrait', tall: 'tall', '9:16': 'tall', phone: 'tall', landscape: 'landscape', '4:3': 'landscape', wide: 'wide', '16:9': 'wide' }[String(q.shape || 'square').toLowerCase().trim()] || 'square', seed = num(q.seed, 0, 2147483647), s = seed == null ? Math.floor(Math.random() * 1e6) : Math.round(seed), u = tools.picUrl(String(q.prompt), shape, s); if (!globalThis.PAI_SYNC) await tools.loadPic(u, sig).catch(e => { if (sig.aborted) throw oops('timeout', 'The picture was not ready in time. The free service makes one picture every 45 seconds for each internet connection. Try again in a minute.'); throw oops('busy', 'No picture: ' + e.message + '. Try again in a minute.'); }); const [w, h] = tools.SHAPES[shape]; return { url: u, text: u, width: w, height: h, seed: s, model: 'Sana', service: 'Pollinations' }; };
 
 export const work = async (q, sig, notes) => {
-  const task = clear(q.task || ''); if (/^(models|listmodels|list)$/.test(task)) { const m = models(); return { text: m.map(x => x.name + ' (' + x.service + ')').join('\n'), models: m, count: m.length }; }
+  const task = clear(q.task || ''); if (/^(models|listmodels|list)$/.test(task)) { await fresh(); const m = models(); return { text: m.map(x => x.name + ' (' + x.service + ')').join('\n'), models: m, count: m.length }; }
   const mem = q.memory == null || q.memory === '' || no(q.memory) ? '' : yes(q.memory) ? 'chat' : one(q.memory).slice(0, 60), C0 = env.S.chats; if (mem && yes(q.forget)) delete C0[mem];
   const M = (mem && C0[mem] ? C0[mem].m : []).concat(talk(q.messages)), sysIn = M.filter(m => m.role === 'system').map(m => m.content), H = M.filter(m => m.role !== 'system'); let ask = q.prompt == null ? '' : typeof q.prompt === 'string' ? q.prompt : JSON.stringify(q.prompt); ask = ask.trim(); const opts = q.choices == null || q.choices === '' ? [] : (Array.isArray(q.choices) || /^\s*\[/.test(q.choices) ? list(q.choices) : names(q.choices)).map(x => String(x).trim()).filter(Boolean), TL = q.tools == null || q.tools === '' ? [] : toolList(q.tools);
   if (q.tool_result != null && q.tool_result !== '') { const v = typeof q.tool_result === 'string' ? q.tool_result : JSON.stringify(q.tool_result); ask = 'Result of the tool: ' + v + (ask ? '\n\n' + ask : ''); }
@@ -118,6 +120,7 @@ export const work = async (q, sig, notes) => {
   const s0 = sys.filter(Boolean).join('\n'), body = (ctx ? ctx + '\n\n' : '') + ask, last = { role: 'user', content: q.pics.length ? [{ type: 'text', text: body }].concat(q.pics.map(u => ({ type: 'image_url', image_url: { url: u } }))) : body }, msgs = (s0 ? [{ role: 'system', content: s0 }] : []).concat(H, [last]), size = body.length + H.reduce((a, m) => a + String(m.content).length, 0) + (s0.length > 1500 ? s0.length : 0);
   /* the ready request for Shortcuts */
   if (q.own && CLOSED.test(new URL(env.S.own[0].u).hostname)) { const x = env.S.own[0], b = { model: x.m, messages: msgs, max_tokens: num(q.max_tokens, 1, 200000) || 4000, temperature: num(q.temperature, 0, 2) == null ? 0.6 : num(q.temperature, 0, 2) }; for (const [k, lo, hi] of [['top_p', 0, 1], ['presence_penalty', -2, 2], ['frequency_penalty', -2, 2]]) { const v = num(q[k], lo, hi); if (v !== undefined) b[k] = v; } throw Object.assign(new Error('native'), { native: { u: x.u + '/chat/completions', b: JSON.stringify(b), a: 'Bearer ' + x.k, m: x.m, s: x.svc } }); }
+  if (names(q.model).some(w => PRESET[clear(w)] == null && !find(w).length)) await fresh();
   let C = choose(q, wantJson ? Object.assign({}, L, { study: 1 }) : L, size, notes); if (!C.length) throw oops('model', 'No model fits this request' + (yes(q.private) ? ' with "private"' : '') + (q.pics.length ? '. Not every model can read photos' : '') + '.');
   const par = {}; for (const [k, lo, hi] of [['top_p', 0, 1], ['top_k', 0, 1000], ['min_p', 0, 1], ['presence_penalty', -2, 2], ['frequency_penalty', -2, 2], ['repetition_penalty', 0, 3], ['seed', -2147483648, 2147483647]]) { const v = num(q[k], lo, hi); if (v !== undefined) par[k] = k === 'seed' || k === 'top_k' ? Math.round(v) : v; } if (q.stop != null && q.stop !== '') par.stop = list(q.stop).map(String).slice(0, 4);
   const lev = /^(low|medium|high|minimal|max)$/i.exec(String(q.think || '')), extra = q.extra && typeof q.extra === 'object' ? q.extra : {}, dropped = [];
@@ -139,6 +142,8 @@ export const work = async (q, sig, notes) => {
     /* an answer that was cut goes on with the next model, once */
     if (!strict && (r.fin === 'cut' || (r.fin === 'length' && q.max_tokens == null)) && !globalThis.PAI_SYNC) try { const n = await send(choose(Object.assign({}, q, { model: 'long', only: 0 }), L, size + r.text.length, []), msgs.concat([{ role: 'assistant', content: r.text }, { role: 'user', content: 'Continue exactly where you stopped, in the middle of the sentence if needed. Do not repeat anything.' }])); r.text += (/\s$/.test(r.text) || /^\s/.test(n.text) ? '' : ' ') + n.text; r.fin = n.fin; } catch (e) {}
   }
+  /* somebody else answered than the one that was asked for: say so */
+  const wish = names(q.model).filter(w => PRESET[clear(w)] == null && find(w).length); if (q.own ? r.m.id !== 'own:api' : wish.length && !wish.some(w => find(w).some(m => m.id === r.m.id))) notes.push((q.own ? 'Your own service' : wish.length > 1 ? 'None of the wished models' : 'The model "' + wish[0] + '"') + (wish.length > 1 && !q.own ? '' : ' did not') + ' answer' + (wish.length > 1 && !q.own ? 'ed' : '') + ', so ' + label(r.m) + ' did.');
   const md = r.text.trim(), txt = clear(q.format || '') === 'markdown' ? md : wantJson ? md : plain(md), res = { text: txt, markdown: md }; if (wantJson) { res.data = data; res.text = JSON.stringify(data); }
   else if (opts.length) { res.text = opts[ci]; res.choice = opts[ci]; res.choice_number = ci + 1; if (r.votes) res.votes = r.votes; }
   else if (call) { res.tool = call.name; res.arguments = call.arguments; res.text = JSON.stringify({ tool: call.name, arguments: call.arguments }); }
