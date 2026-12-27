@@ -36,7 +36,7 @@ export const SETTINGS = [
     ['repetition_penalty', 'number, 0 to 3', 'The same idea in another form. 1 changes nothing.', 1.1],
     ['seed', 'number', 'The same number with the same request gives a similar answer again.', 7],
     ['stop', 'text or list', 'The answer ends before one of these words. Up to 4.', ['END']],
-    ['timeout', 'number of seconds, 3 to 170', 'No answer until then: you get an error instead of a long wait. Normally 75.', 30],
+    ['timeout', 'number of seconds, 3 to 170', 'No answer until then: you get an error instead of a long wait. Normally 75, & 150 for pictures.', 30],
     ['raw', 'yes or no', 'Yes: nothing is added to your system text, not even the date.', true],
     ['extra', 'Dictionary', 'Any other field that a service knows. It is passed on unchanged.', null]] },
   { h: 'The form of the answer', r: [
@@ -48,7 +48,7 @@ export const SETTINGS = [
     ['n', 'number, 1 to 5', 'Several different answers to the same question, under <b>answers</b>.', 3],
     ['output', 'dictionary, text or data', '<b>dictionary</b>: everything. <b>text</b>: only the answer. <b>data</b>: only the Dictionary that you described under <b>json</b>.', 'dictionary']] },
   { h: 'Other tasks', r: [
-    ['task', 'chat, picture, models, forget', '<b>picture</b> makes a picture from <b>prompt</b> & gives its address under <b>url</b>. <b>models</b> lists all free models of today. <b>forget</b> deletes all remembered chats.', 'models'],
+    ['task', 'chat, picture, models, forget', '<b>picture</b> makes a picture from <b>prompt</b> & gives its address under <b>url</b>. The free service makes one every 45 seconds. <b>models</b> lists all free models of today. <b>forget</b> deletes all remembered chats.', 'models'],
     ['shape', 'square, portrait, tall, landscape, wide', 'The shape of the picture.', 'wide']] }
 ];
 export const RESULT = [
