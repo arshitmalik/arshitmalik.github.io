@@ -30,7 +30,8 @@ It works on GitHub's computers, about every 24 hours. GitHub starts a timetable 
 3. **It takes in new free models** of the known services, after two sums & 20 hard school questions.
 4. **It takes in new services.** It reads 7 public lists of free AI services. A new service without a key must answer right on 3 different days. Services without safety rules, doubtful resellers & services that are closed for web pages stay out.
 5. **Two free AI models read the help pages** & write names, limits & privacy notes with the instructions in [`prompt.txt`](source/robot/prompt.txt). Both must agree, & a program checks every value. An AI model never writes program code here.
-6. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
+6. **It leaves out models that are only for trials.** Some free models carry a note such as "trial use only". They are off in the app & come back by themselves when the note goes. Everybody can switch the known ones on for a trial: Settings, Services.
+7. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
 
 When more than half of all services are silent at once, the fault is more likely on the robot's side, so it switches nothing off. A service can also lock out GitHub's computers & still answer a phone. So the app asks such a service itself once a day, & keeps it when it answers there. When the robot is silent for 36 hours, the app does the daily test on the device of the user.
 
@@ -40,6 +41,17 @@ When more than half of all services are silent at once, the fault is more likely
 2. **The list.** At every start it reads `list.json`.
 3. **The services.** At every start it asks Kilo, AI Horde & Pollinations which free models they offer now. New ones appear by themselves.
 4. **New companies** come last in Auto. A switch in Settings, Services keeps them out.
+
+## The button "Bribe the robot"
+
+A glass button in the app & on the page *Daily check* opens a card with a QR code. There are two ways to pay the robot:
+
+- **By UPI**, India's way to pay. The code & the UPI ID work in every Indian UPI app.
+- **In friends**, for people in every country: the code & the link lead to the app.
+
+It unlocks nothing, because nothing is locked. The page cannot see a payment. After some answers a small glass of tea makes a joke & asks. It stays silent after sad or worrying topics, makes at most 3 jokes a day, & stops for 90 days after a tip. The card has a link that stops the jokes for good.
+
+The program is in [`source/app/src/tip/`](source/app/src/tip/). In your own copy, put your own UPI ID into `make_codes.py` there & run it once.
 
 ## Pocket AI API
 
@@ -54,11 +66,12 @@ One Apple Shortcut that other shortcuts call with *Run Shortcut*. It sends a req
 ```
 
 ```json
-{ "status": "ok", "text": "angry", "choice": "angry", "choice_number": 3, "model": "Nemotron 3.5 Super 120B", "service": "Kilo", "seconds": 1.2 }
+{ "status": "ok", "text": "angry", "choice": "angry", "choice_number": 3, "model": "Beam 1.0", "service": "Kilo", "seconds": 1.2 }
 ```
 
 ## Privacy
 
+- The jokes of the tea glass count answers on the device only.
 - Chats stay on the device of the user. This project never receives them.
 - Questions go directly from the device to the free service that answers. Some of these services store them.
 - The AI services do not learn the address of this page: all requests leave through a frame without an address. Only jsDelivr, which delivers Python when a program runs, can see it.

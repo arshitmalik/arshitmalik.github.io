@@ -1,3 +1,4 @@
+@import "./tip/tip.css";
 /* Pocket AI. The box you type in is a denim pocket: stitched edge, copper rivet to send, things peek out of it. All else stays quiet. */
 :root{--paper:#fff;--wash:#f2f5fb;--wash2:#e6ecf7;--line:#dde4f0;--ink:#161c2c;--soft:#59657e;--denim:#2f4b8a;--denim2:#263d72;--stitch:#b5c7f5;--on:#fff;--rivet:#c4682b;--rivet2:#e79a62;--link:#2752b0;--bubble:#e6ecf8;--good:#1c7a4b;--warn:#955400;--bad:#b3261e;--peek:#dbe4f8;--peek2:#7f95c9;--code:#f5f7fc;--k:#8a2f7a;--st:#1b7044;--nm:#a4520f;--cm:#6b7690;--fn:#2752b0;--shade:0 10px 40px rgba(22,28,44,.18);--fs:17px;
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;--round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;color-scheme:light}
@@ -26,7 +27,9 @@ main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;bac
 .fill{flex:1}
 
 /* talk */
-#thread{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px 24px;scroll-padding-bottom:24px}
+#thread{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px calc(24px + var(--tiproom,0px));scroll-padding-bottom:24px;transition:padding-bottom .45s cubic-bezier(.3,.9,.3,1)}
+.cupup #thread{padding-bottom:calc(66px + var(--tiproom,0px))}
+#bars{position:relative;z-index:4}
 .col{max-width:760px;margin:0 auto}
 .msg{margin:0 0 22px}
 .me{display:flex;flex-direction:column;align-items:flex-end}
@@ -114,10 +117,12 @@ math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math}
 .hello{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}
 .hello h1{font:700 29px/1.150 var(--round);margin:14px 0 4px;letter-spacing:-.2px}
 .hello>.col{width:100%}
+#thread.empty{display:flex;flex-direction:column}#thread.empty>.col{flex:1 0 auto;display:flex;flex-direction:column;width:100%}#thread.empty .hello{flex:1 0 auto}#thread.empty .hello>.col{margin:0 auto}
 .hello p{margin:0 0 18px;color:var(--soft)}
 .ideas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ideas button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:start;background:var(--wash);border-radius:16px;padding:12px 13px;font-size:15px;line-height:1.300;min-height:76px}
 .ideas .ic{color:var(--link)}
+@media(max-width:879px) and (max-height:900px){.ideas button{flex-direction:row;align-items:center;gap:10px;min-height:58px;padding:8px 12px 8px 13px;font-size:14.500px;line-height:1.250}}
 .ideas button:active{background:var(--wash2)}
 
 /* the pocket */
@@ -242,7 +247,7 @@ label.fld{display:block;margin:0 0 16px;font-weight:600;font-size:15px}
 :root[data-theme=dark]{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
 
 /* the keyboard is open: only what is needed */
-.short .under,.short #bars{display:none}.short #pocket{margin-bottom:8px}.short .hello>.col>div:first-child,.short .hello p{display:none}
+.short .under,.short #bars{display:none}.short #pocket{margin-bottom:8px}.short .hello>.col>div:first-child,.short .hello p,.short .bribe{display:none}
 
 /* the guide for the icon & the finder of new services */
 .homeic{display:flex;align-items:center;gap:16px;margin:4px 0 10px}.homeic img{border-radius:17px;flex:none;box-shadow:0 4px 14px rgba(22,28,44,.22)}.homeic p{margin:0}

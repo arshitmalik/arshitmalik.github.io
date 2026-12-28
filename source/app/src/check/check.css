@@ -1,3 +1,4 @@
+@import "../tip/tip.css";
 /* "Daily check": one loud thing, the glass clock at the top. All else is a quiet table that can be read with one thumb. */
 :root{--paper:#fff;--wash:#f3f5fc;--line:#dfe4f2;--ink:#141a2e;--soft:#535f7c;--link:#2a49c4;--good:#0d7a4b;--busy:#9a5b00;--bad:#b3231f;--off:#626d88;--new:#6a31c9;--chip:#e9edfb;--code:#f5f7fd;--card:#fff;--drop:0 1px 2px rgba(20,26,46,.07),0 10px 34px rgba(38,34,110,.12);--round:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,system-ui,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--paper:#0a0c14;--wash:#131725;--line:#262d42;--ink:#eceffa;--soft:#a0abc8;--link:#a5b8ff;--good:#6fdca6;--busy:#ffc25e;--bad:#ff8f87;--off:#9aa5c0;--new:#c7a4ff;--chip:#1f2740;--code:#111626;--card:#121626;--drop:0 1px 2px rgba(0,0,0,.5),0 12px 38px rgba(0,0,0,.42);color-scheme:dark}}
@@ -39,6 +40,7 @@ code{font-size:.86em;background:var(--code);border-radius:5px;padding:.08em .32e
 
 main{max-width:1080px;margin:0 auto;padding:0 max(11px,env(safe-area-inset-right)) 72px max(11px,env(safe-area-inset-left))}
 section{padding-top:44px}
+#tip{padding:14px 9px 0;margin-bottom:-22px}#tip .bribe{margin-inline:auto}
 section>h2,section>p,section>ul{margin-inline:11px}
 section>p{margin-top:8px;color:var(--soft)}
 section>p b,li b{color:var(--ink);font-weight:660}

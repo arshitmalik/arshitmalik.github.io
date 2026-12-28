@@ -3,7 +3,7 @@
    It runs in a hidden page of the shortcut, in one of two ways: normal (a silent model is overtaken by the next one),
    or one after the other (window.PAI_SYNC: everything is ready before the page counts as loaded). */
 import { env, run, byId, all, label, host, resting, getJson, live, lost } from './net.js';
-import { HOSTS } from './models.js';
+import { HOSTS, TRIAL } from './models.js';
 import { ROUTE, extras, look, gather, words } from './brain.js';
 import * as tools from './tools.js';
 import { apply } from './list.js';
@@ -55,10 +55,10 @@ const photo = async v => {
 const PRESET = { auto: '', any: '', free: '', best: 'hard', strongest: 'hard', strong: 'hard', smart: 'hard', hard: 'hard', balanced: 'study', study: 'study', chat: 'chat', think: 'think', thinking: 'think', reasoning: 'think', fast: 'fast', quick: 'fast', fastest: 'fast', long: 'long', photo: 'pic', photos: 'pic', vision: 'pic' };
 const FAST = [['solar', 0], ['super', 0], ['beam', 1], ['gem26', 0], ['qwen38', 0], ['light', 0], ['lfm3', 1], ['qwen30', 0], ['glm4', 0], ['flm', 0], ['kauto', 0]];
 const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-const find = raw => { const name = String(raw).replace(/\s*\([^()]*\)\s*$/, '') || String(raw), n = squash(name), A = all(), hit = f => A.filter(f); let r = hit(m => m.id === name || squash(m.id) === n || m.m === name); if (!r.length) r = hit(m => squash(m.n) === n || squash(label(m)) === n); if (!r.length) r = hit(m => squash((host(m) || {}).n || '') === n || squash(m.by || '') === n); if (!r.length && n.length > 2) r = hit(m => squash(m.n + (m.size || '') + m.m + (m.by || '')).includes(n)); return r; };
+const find = (raw, A = all()) => { const name = String(raw).replace(/\s*\([^()]*\)\s*$/, '') || String(raw), n = squash(name), hit = f => A.filter(f); let r = hit(m => m.id === name || squash(m.id) === n || m.m === name); if (!r.length) r = hit(m => squash(m.n) === n || squash(label(m)) === n); if (!r.length) r = hit(m => squash((host(m) || {}).n || '') === n || squash(m.by || '') === n); if (!r.length && n.length > 2) r = hit(m => squash(m.n + (m.size || '') + m.m + (m.by || '')).includes(n)); return r; };
 const choose = (q, L, size, notes) => {
   const pic = q.pics.length > 0, want = names(q.model), think = q.think === undefined ? null : no(q.think) ? 0 : 1; let kind = '', picked = [];
-  for (const w of want) { const p = PRESET[clear(w)]; if (p != null) { kind = kind || p; continue; } const r = find(w); if (r.length) picked.push(...r.filter(m => !picked.includes(m))); else notes.push('The model "' + w + '" is not known, so another one was used.'); }
+  for (const w of want) { const p = PRESET[clear(w)]; if (p != null) { kind = kind || p; continue; } let r = find(w); if (!r.length) { r = find(w, TRIAL); env.named.push(...r); if (r.length) notes.push(label(r[0]) + ' may be used only for trials, so Auto never uses it.' + (r[0].by === 'NVIDIA' ? ' NVIDIA records the messages: send nothing personal.' : '')); } if (r.length) picked.push(...r.filter(m => !picked.includes(m))); else notes.push('The model "' + w + '" is not known, so another one was used.'); }
   if (!kind) kind = pic ? (L.hard || think ? 'picq' : 'pic') : think ? 'think' : L.hard ? 'hard' : L.long || size > 5000 ? 'long' : L.study ? 'study' : 'chat'; else if (pic && !/^pic/.test(kind)) kind = kind === 'think' || kind === 'hard' ? 'picq' : 'pic';
   const only = yes(q.only) || (q.fallback != null && no(q.fallback)), skip = names(q.skip).flatMap(x => find(x).map(m => m.id)), route = kind === 'fast' ? FAST : ROUTE[kind] || ROUTE.chat;
   const late = extras(/^pic/.test(kind)), gone = lost(), out = m => !!(m.out && gone.includes(m.h)); let C = [...route, ...late.map(m => [m.id, 0])].map(([id, t]) => ({ m: byId(id), think: think == null ? !!t : !!think })); if (q.own) C.unshift({ m: byId('own:api'), think: !!think }); C = picked.map(m => ({ m, think: think == null ? !!(L.hard && m.tk === 1) || m.tk === 2 : !!think })).concat(only && (picked.length || q.own) ? (q.own ? C.slice(0, 1) : []) : C);

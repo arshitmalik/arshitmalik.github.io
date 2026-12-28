@@ -1,15 +1,15 @@
 /* Talks to the free services: live typing, thinking, time limits, & an automatic change to the next model. */
-import { HOSTS, MODELS, HORDE_NO, HORDE_OK, HORDE_NAME } from './models.js';
+import { HOSTS, MODELS, HORDE_NO, HORDE_OK, HORDE_NAME, TRIAL, TRY } from './models.js';
 import { sleep } from './core.js';
 import { via } from './door.js';
 
-export const env = { S: null, test: '', extra: [] };                       // S = the app's state; test = address of a fake service while testing
+export const env = { S: null, test: '', extra: [], named: [] };                       // S = the app's state; test = address of a fake service while testing
 const hostUrl = (h, p = '') => env.test ? env.test + '/' + h + p : HOSTS[h] ? HOSTS[h].u + p : '';
 const T = () => Date.now();
 const err = (code, msg, more) => Object.assign(new Error(msg || code), { code }, more);
 
 /* ---------- all models: built in + own + live ---------- */
-export const all = () => [...MODELS.filter(m => HOSTS[m.h]), ...env.extra, ...((env.S && env.S.own) || []).map(o => ({ id: 'own:' + o.id, n: o.n || o.m, by: 'your own service', h: 'own:' + o.id, m: o.m, size: '', tk: o.tk || 0, see: o.see || 0, g: 'own', d: o.u.replace(/^https?:\/\//, '').split('/')[0] }))];
+export const all = () => [...MODELS.filter(m => HOSTS[m.h]), ...env.named, ...env.extra, ...((env.S && env.S.own) || []).map(o => ({ id: 'own:' + o.id, n: o.n || o.m, by: 'your own service', h: 'own:' + o.id, m: o.m, size: '', tk: o.tk || 0, see: o.see || 0, g: 'own', d: o.u.replace(/^https?:\/\//, '').split('/')[0] }))];
 export const byId = id => all().find(m => m.id === id);
 export const label = m => m.n + (m.size ? ' ' + m.size : '');
 const hostOf = m => m.h.startsWith('own:') ? (() => { const o = env.S.own.find(x => 'own:' + x.id === m.h); return { n: o.n || 'Own service', u: o.u, h: o.k ? { Authorization: 'Bearer ' + o.k } : {}, tk: 'or', own: 1 }; })() : HOSTS[m.h];
@@ -132,7 +132,7 @@ export const getJson = async (u, ms = 9000, opt = {}) => { const c = new AbortCo
 export const live = async () => {
   const add = [], S = env.S;
   await Promise.allSettled([(async () => {
-    const j = await getJson(HOSTS.kilo.list, 12000), ids = new Set(); for (const x of j.data || []) { ids.add(x.id); if (!x.isFree) continue; const k = MODELS.find(m => m.h === 'kilo' && m.m === x.id); if (k) { k.train = !!x.mayTrainOnYourPrompts; continue; } if (/toolcall|guard|embed|~/i.test(x.id) || (S.gone404 && T() - (S.gone404['k:' + x.id] || 0) < 864e5)) continue; const im = ((x.architecture || {}).input_modalities || []).includes('image'); add.push({ id: 'k:' + x.id, n: String(x.name || x.id).replace(/^[^:]+:\s*/, '').replace(/\s*\(free\)/i, ''), by: String(x.name || '').includes(':') ? x.name.split(':')[0] : x.id.split('/')[0], h: 'kilo', m: x.id, size: '', see: im ? 1 : 0, tk: 2, g: 'new', d: 'New on Kilo\u2019s free list', train: !!x.mayTrainOnYourPrompts }); }
+    const j = await getJson(HOSTS.kilo.list, 12000), ids = new Set(); for (const x of j.data || []) { ids.add(x.id); if (!x.isFree) continue; const k = MODELS.concat(env.named).find(m => m.h === 'kilo' && m.m === x.id), only = TRY.test(x.description || ''); if (k) { k.train = !!x.mayTrainOnYourPrompts; if (only && !k.trial) k.out = true; continue; } if (only || TRIAL.some(t => t.m === x.id)) continue;      /* for trials only */ if (/toolcall|guard|embed|~/i.test(x.id) || (S.gone404 && T() - (S.gone404['k:' + x.id] || 0) < 864e5)) continue; const im = ((x.architecture || {}).input_modalities || []).includes('image'); add.push({ id: 'k:' + x.id, n: String(x.name || x.id).replace(/^[^:]+:\s*/, '').replace(/\s*\(free\)/i, ''), by: String(x.name || '').includes(':') ? x.name.split(':')[0] : x.id.split('/')[0], h: 'kilo', m: x.id, size: '', see: im ? 1 : 0, tk: 2, g: 'new', d: 'New on Kilo\u2019s free list', train: !!x.mayTrainOnYourPrompts }); }
     for (const m of MODELS) if (m.h === 'kilo' && !/^kilo-auto|^openrouter/.test(m.m)) m.off = !!m.out || !ids.has(m.m);
   })(), (async () => {
     const j = await getJson(HOSTS.horde.list, 12000); const seen = new Set();

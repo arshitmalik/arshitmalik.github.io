@@ -1,11 +1,11 @@
 /* Charts & quizzes inside answers, & the results of Run and Preview. */
-import { h, b64 } from './core.js';
+import { h, b64, EN, india } from './core.js';
 import { esc, inline } from './md.js';
 import { I } from './icons.js';
 
 const lenient = s => { try { return JSON.parse(s); } catch (e) {} try { return JSON.parse(s.replace(/[\u201c\u201d]/g, '"').replace(/,\s*([}\]])/g, '$1').replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/:\s*'([^']*)'/g, ':"$1"')); } catch (e) { return null; } };
 const SER = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
-const num = (v, d) => { const a = Math.abs(v); return a >= 1e7 ? +(v / 1e7).toFixed(2) + ' cr' : a >= 1e5 ? +(v / 1e5).toFixed(2) + ' lakh' : (d != null ? +v.toFixed(d) : v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+const LAKH = india(), num = (v, d) => { const a = Math.abs(v); if (LAKH) { if (a >= 1e5) return a >= 1e7 ? +(v / 1e7).toFixed(2) + ' cr' : +(v / 1e5).toFixed(2) + ' lakh'; } else if (a >= 1e6) return a >= 1e9 ? +(v / 1e9).toFixed(2) + ' bn' : +(v / 1e6).toFixed(2) + ' m'; return (d != null ? +v.toFixed(d) : v).toLocaleString(EN, { maximumFractionDigits: 2 }); };
 const ticks = (lo, hi) => { const r = hi - lo || 1, p = Math.pow(10, Math.floor(Math.log10(r / 4))), s = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => r / k <= 5) || p * 10, o = []; for (let v = Math.ceil(lo / s) * s; v <= hi + s * 0.001; v += s) o.push(+v.toPrecision(12)); return [o, s]; };
 const cut = (s, n) => (s = String(s), s.length > n ? s.slice(0, n - 1) + '\u2026' : s);
 

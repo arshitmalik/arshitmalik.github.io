@@ -26,8 +26,8 @@ export const pack = async o => 'z' + b64url(await pipe(utf(JSON.stringify(o)), n
 export const unpack = async s => { s = String(s || '').trim(); if (!s) return null; if (s[0] === '{') return JSON.parse(s); return s[0] === 'z' ? JSON.parse(unutf(await pipe(unb64(s.slice(1)), new DecompressionStream('deflate-raw')))) : null; };
 
 /* ---------- the state ---------- */
-export const VERSION = '1.4.2';
-export const DEF = () => ({ v: 1, chats: [], facts: [], gone: {}, as: [], set: { name: '', about: '', how: '', theme: 'auto', size: 17, model: 'auto', search: 1, voice: '', rate: 1, autoread: 0, mem: 1, showthink: 0, upd: 0, find: 1 }, own: [], cool: {}, use: {}, ok: {}, list: null, seen: {}, saved: 0, draft: {}, t: 0 });
+export const VERSION = '1.5.0';
+export const DEF = () => ({ v: 1, chats: [], facts: [], gone: {}, as: [], set: { name: '', about: '', how: '', theme: 'auto', size: 17, model: 'auto', search: 1, voice: '', rate: 1, autoread: 0, mem: 1, showthink: 0, upd: 0, find: 1, trial: 0 }, own: [], cool: {}, use: {}, ok: {}, list: null, seen: {}, saved: 0, draft: {}, t: 0 });
 
 /* joins two copies of the state: the newer copy of every chat wins, & deleted chats stay deleted */
 export const merge = (a, b) => {
@@ -83,4 +83,6 @@ export const Store = {
 export const day = t => { const d = new Date(t), n = new Date(), k = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), g = Math.round((k(n) - k(d)) / 864e5); return g <= 0 ? 'Today' : g === 1 ? 'Yesterday' : g < 7 ? 'Previous 7 days' : g < 30 ? 'Previous 30 days' : d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); };
 export const clock = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 export const titleOf = t => { t = String(t || '').replace(/```[\s\S]*?```/g, ' code ').replace(/https?:\/\/(www\.)?([^\s/]+)\S*/g, '$2').replace(/[#*_`>]/g, '').replace(/\s+/g, ' ').trim(); t = t.replace(/^(hey|hi|hello|please|pls|can you|could you|i want you to|tell me)\b[\s,]*/i, '') || t; t = t.charAt(0).toUpperCase() + t.slice(1); if (t.length <= 42) return t || 'New chat'; const c = t.slice(0, 42), i = c.lastIndexOf(' '); return (i > 22 ? c.slice(0, i) : c) + '\u2026'; };
+/* people read English everywhere, but numbers look different: 1,00,000 in India, 100,000 elsewhere */
 export const india = () => { try { return /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; } };
+export const EN = india() ? 'en-IN' : /^en-[A-Z]{2}$/.test((globalThis.navigator || {}).language || '') ? navigator.language : 'en-GB';
