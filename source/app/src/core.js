@@ -12,7 +12,7 @@ export const h = (tag, at, ...kids) => {
   const m = /^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i.exec(tag) || [0, 'div', '']; const e = document.createElement(m[1] || 'div');
   (m[2].match(/[.#][\w-]+/g) || []).forEach(x => { if (x[0] === '.') e.classList.add(x.slice(1)); else e.id = x.slice(1); });
   if (at && (typeof at !== 'object' || at instanceof Node || Array.isArray(at))) { kids.unshift(at); at = null; }
-  for (const k in at || {}) { const v = at[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v); else if (k in e && !/^(list|form|type|role|width|height)$/.test(k) && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const k in at || {}) { const v = at[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'style' && typeof v === 'object') for (const p in v) { if (p[0] === '-') e.style.setProperty(p, v[p]); else e.style[p] = v[p]; } else if (k in e && !/^(list|form|type|role|width|height)$/.test(k) && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
   for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c)); return e;
 };
 
@@ -26,8 +26,8 @@ export const pack = async o => 'z' + b64url(await pipe(utf(JSON.stringify(o)), n
 export const unpack = async s => { s = String(s || '').trim(); if (!s) return null; if (s[0] === '{') return JSON.parse(s); return s[0] === 'z' ? JSON.parse(unutf(await pipe(unb64(s.slice(1)), new DecompressionStream('deflate-raw')))) : null; };
 
 /* ---------- the state ---------- */
-export const VERSION = '1.5.1';
-export const DEF = () => ({ v: 1, chats: [], facts: [], gone: {}, as: [], set: { name: '', about: '', how: '', theme: 'auto', size: 17, model: 'auto', search: 1, voice: '', rate: 1, autoread: 0, mem: 1, showthink: 0, upd: 0, find: 1, trial: 0 }, own: [], cool: {}, use: {}, ok: {}, list: null, seen: {}, saved: 0, draft: {}, t: 0 });
+export const VERSION = '1.6.0';
+export const DEF = () => ({ v: 1, chats: [], facts: [], gone: {}, as: [], set: { name: '', about: '', how: '', theme: 'auto', size: 17, model: 'auto', search: 1, voice: '', rate: 1, autoread: 0, mem: 1, showthink: 0, upd: 0, find: 1, trial: 0, nat: 0, st: {} }, own: [], cool: {}, use: {}, ok: {}, list: null, seen: {}, saved: 0, draft: {}, t: 0 });
 
 /* joins two copies of the state: the newer copy of every chat wins, & deleted chats stay deleted */
 export const merge = (a, b) => {
@@ -44,7 +44,7 @@ export const merge = (a, b) => {
 /* pictures are heavy, so old ones shrink to a note when the saved copy gets too large */
 export const slim = (S, keepPics = 14) => {
   const o = JSON.parse(JSON.stringify(S, (k, v) => k[0] === '_' || k === 'full' || k === 'big' ? undefined : v)); o.cool = {}; let n = 0;
-  for (const c of o.chats) for (let i = c.m.length - 1; i >= 0; i--) { const m = c.m[i]; if (m.img) m.img = m.img.map(p => n++ < keepPics || !p.d ? p : { n: p.n || 'photo' }); if (m.pic && m.pic.d && n++ >= keepPics) delete m.pic.d; }
+  for (const c of o.chats) for (let i = c.m.length - 1; i >= 0; i--) { const m = c.m[i]; if (m.img) m.img = m.img.map(p => n++ < keepPics || !p.d ? p : { n: p.n || 'photo' }); if (m.pic && m.pic.d && n++ >= keepPics) delete m.pic.d; if (m.made && (m.made.d || m.made.was) && n++ >= keepPics + 10) { delete m.made.d; delete m.made.was; } }
   o.chats = o.chats.filter(c => !c.tmp); return o;
 };
 

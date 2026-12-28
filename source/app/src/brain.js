@@ -1,7 +1,8 @@
 /* Decides how a question is answered: which models, thinking or not, a web search or not, & what the model is told. */
-import { env, run, byId, all, resting, host, lost } from './net.js';
+import { env, run, byId, all, resting, host, lost, label } from './net.js';
 import * as tools from './tools.js';
 import { india, clamp, uid, now } from './core.js';
+import { note } from './studio/text.js';
 
 const IN = india(), S = () => env.S;
 export const HELP = IN ? 'Tele-MANAS 14416 (free, 24 hours) or 112 in an emergency' : 'your local emergency number';
@@ -74,8 +75,8 @@ export const pick = (choice, L, o = {}) => {
 
 /* ---------- pieces of an answer ---------- */
 const SEARCH = /^[\s*`"]*SEARCH\s*:\s*(.+)/i, maybe = s => 'SEARCH:'.startsWith(s.replace(/^[\s*`"]+/, '').slice(0, 7).toUpperCase());
-const toMsg = m => m.r === 'u' ? { role: 'user', content: (m.ctx ? m.ctx + '\n\n' : '') + (m.x || (m.img && m.img.length ? 'What does this photo show?' : '')) } : { role: 'assistant', content: m.x || '' };
-export const history = (chat, upto) => { const o = []; for (const m of chat.m.slice(0, upto)) { if (m.r === 'a' && (!m.x || m.bad)) { if (m.pic) o.push({ role: 'assistant', content: '[I made a picture: ' + clamp(m.pic.p, 200) + ']' }); continue; } const x = toMsg(m); if (o.length && o[o.length - 1].role === x.role) o[o.length - 1] = { role: x.role, content: o[o.length - 1].content + '\n\n' + x.content }; else o.push(x); } while (o.length && o[0].role !== 'user') o.shift(); return o; };
+const toMsg = m => m.r === 'u' ? { role: 'user', content: (m.ctx ? m.ctx + '\n\n' : '') + (m.x || (m.img && m.img.length ? 'What does this photo show?' : '')) } : { role: 'assistant', content: [m.made || m.dec || m.fc ? note(m) : '', m.x || ''].filter(Boolean).join('\n') };
+export const history = (chat, upto) => { const o = []; for (const m of chat.m.slice(0, upto)) { if (m.r === 'a' && (!m.x || m.bad) && !m.made && !m.dec && !m.fc) { if (m.pic) o.push({ role: 'assistant', content: '[I made a picture: ' + clamp(m.pic.p, 200) + ']' }); continue; } const x = toMsg(m); if (o.length && o[o.length - 1].role === x.role) o[o.length - 1] = { role: x.role, content: o[o.length - 1].content + '\n\n' + x.content }; else o.push(x); } while (o.length && o[0].role !== 'user') o.shift(); return o; };
 const once = s => { if (s.length > 900 || s.includes('\n\n')) return s; const re = /[.!?\u0964](?=\S)/g; let x; while ((x = re.exec(s))) { const a = s.slice(0, x.index + 1), b = s.slice(x.index + 1); if (Math.abs(a.length - b.length) < 0.35 * a.length + 5 && a.slice(0, 12) === b.slice(0, 12)) return b; } return s; };
 
 const gap = (a, b) => /[\p{L}\p{N},;:.!?)]$/u.test(a) && /^[\p{L}\p{N}(]/u.test(b) ? ' ' : '';
@@ -166,6 +167,11 @@ export const picture = async (wish, o, ui) => {
 };
 
 /* "Remember that ..." */
+/* small jobs for the Studio: one model turns a wish into a good description or into exact data */
+export const helper = (sys, msg, o = {}) => run(crew(o.pics ? [['gem26', 0], ['qwen38', 0], ['super', 0], ['part', 1], ['miniv', 0]] : o.strong ? [['gem26', 0], ['super', 0], ['beam', 1], ['solar', 0], ['part', 1], ['int4', 1], ['light', 0], ['flm', 0], ['qwen30', 0]] : [['solar', 0], ['gem26', 0], ['super', 0], ['light', 0], ['qwen30', 0], ['beam', 1], ['flm', 0]], !!o.pics).filter(c => c.m.id !== o.skip), [{ role: 'system', content: sys }, { role: 'user', content: o.pics ? [{ type: 'text', text: msg }].concat(o.pics.slice(0, 4).map(u => ({ type: 'image_url', image_url: { url: u } }))) : msg }], { max: o.max || 1400, temp: o.temp == null ? 0.4 : o.temp, hedge: o.hedge || (o.strong || o.pics ? 7000 : 4000), ms: o.ms || 45000, signal: o.signal, on: o.on });
+const dig = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null; const s = t.slice(a, b + 1); for (const f of [x => x, x => x.replace(/,\s*([}\]])/g, '$1').replace(/[\u201c\u201d]/g, '"').replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g, '$1"$2":').replace(/\n(?=[^"]*"(?:[^"]*"[^"]*")*[^"]*$)/g, ' ')]) try { return JSON.parse(f(s)); } catch (e) {} return null; };
+/* the same as data. good(j) gives the cleaned data, or nothing when the answer is useless; then the next model tries */
+export const asData = async (sys, msg, good, o = {}) => { let skip = ''; for (let i = 0; i < 3; i++) { const r = await helper(sys + '\nReply with one JSON object only: no words before or after it, no code fence.', msg, Object.assign({ temp: 0.3 }, o, { skip })); const j = dig(r.text), g = j && good(j); if (g) return Object.assign(g, { _by: label(r.m) }); skip = r.m.id; } throw Object.assign(new Error('no model gave usable data'), { code: 'all' }); };
 export const remember = q => { const m = /^\s*(?:please\s+|ok(?:ay)?,?\s+)?(?:remember|yaad\s+rakh(?:na|o|iye)?|note)\b[\s:,]*(?:that\b|ki\b)?\s*([\s\S]{3,260})/i.exec(q); if (!m || /^(when|what|who|how|why|where|the time|me\b.*\?)/i.test(m[1]) || /\?\s*$/.test(q)) return null; const f = { id: uid(), x: m[1].trim().replace(/\s+/g, ' '), t: now() }; S().facts = S().facts.filter(x => x.x.toLowerCase() !== f.x.toLowerCase()).concat(f).slice(-60); return f; };
 
 /* ready-made helpers */

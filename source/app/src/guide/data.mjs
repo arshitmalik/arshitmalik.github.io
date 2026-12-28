@@ -42,17 +42,20 @@ export const SETTINGS = [
   { h: 'The form of the answer', r: [
     ['json', 'yes or Dictionary', 'The answer is data, not prose. A Dictionary shows the form: names on the left, what belongs there on the right. A JSON schema works too. A wrong form is sent back & asked again.', { name: 'text', age: 'number' }],
     ['choices', 'list', 'The answer is exactly one of these. Good for an <b>If</b> or a <b>Choose from Menu</b>.', ['yes', 'no', 'not sure']],
+    ['decide', 'yes or text', 'A decision model weighs your <b>choices</b> & gives every one a <b>probability</b>. It writes no text, so it needs about one second. Without <b>choices</b> it decides between yes & no.', true],
+    ['items', 'list', 'Up to 40 things, such as mails or file names. Each one gets one of the <b>choices</b>. The result has a ready list for every choice under <b>groups</b>.', ['Electricity bill', 'Photo of the dog', 'Train ticket']],
+    ['scale', 'list of 2 texts', 'Gives a mark from 0 to 10 under <b>score</b>. The first text says what 0 means, the second one what 10 means.', ['very rude', 'very polite']],
     ['tools', 'Dictionary or list', 'Actions that your shortcut can do: the name on the left, what it does & needs on the right. The AI answers with <b>tool</b> & <b>arguments</b> when it wants one.', { set_timer: 'Starts a timer. Arguments: minutes' }],
     ['tool_result', 'text', 'What came out of the action. Send it with the same <b>memory</b> & <b>tools</b>, & the AI goes on.', null],
     ['tool_choice', 'required or none', '<b>required</b>: it must use a tool now. <b>none</b>: it must not.', 'required'],
     ['n', 'number, 1 to 5', 'Several different answers to the same question, under <b>answers</b>.', 3],
     ['output', 'dictionary, text or data', '<b>dictionary</b>: everything. <b>text</b>: only the answer. <b>data</b>: only the Dictionary that you described under <b>json</b>.', 'dictionary']] },
   { h: 'Other tasks', r: [
-    ['task', 'chat, picture, models, forget', '<b>picture</b> makes a picture from <b>prompt</b> & gives its address under <b>url</b>. The free service makes one every 45 seconds. <b>models</b> lists all free models of today. <b>forget</b> deletes all remembered chats.', 'models'],
+    ['task', 'chat, decide, picture, models, forget', '<b>decide</b> does the same as the setting with that name. <b>picture</b> makes a picture from <b>prompt</b> & gives its address under <b>url</b>. The free service makes one every 45 seconds. <b>models</b> lists all free models of today. <b>forget</b> deletes all remembered chats.', 'models'],
     ['shape', 'square, portrait, tall, landscape, wide', 'The shape of the picture.', 'wide']] }
 ];
 export const RESULT = [
-  ['status', 'ok or error. Check this first.'], ['text', 'The answer as plain text.'], ['markdown', 'The same answer with headings, bold words & tables.'], ['data', 'With <b>json</b>: the finished Dictionary or list.'], ['choice & choice_number', 'With <b>choices</b>: the chosen one & its place in your list. With <b>team</b> also <b>votes</b>.'], ['tool & arguments', 'With <b>tools</b>: the action that the AI wants now. No value means: it is done.'], ['answers', 'With <b>n</b>: the list of answers.'],
+  ['status', 'ok or error. Check this first.'], ['text', 'The answer as plain text.'], ['markdown', 'The same answer with headings, bold words & tables.'], ['data', 'With <b>json</b>: the finished Dictionary or list.'], ['choice & choice_number', 'With <b>choices</b>: the chosen one & its place in your list. With <b>team</b> also <b>votes</b>.'], ['probability & probabilities', 'With <b>decide</b>: how sure the model is, in percent, for the chosen answer & for all of them.'], ['score', 'With <b>scale</b>: the mark from 0 to 10.'], ['groups & count', 'With <b>items</b>: the things of every choice as a list, & how many there are.'], ['tool & arguments', 'With <b>tools</b>: the action that the AI wants now. No value means: it is done.'], ['answers', 'With <b>n</b>: the list of answers. With <b>items</b>: a list with item, choice, choice_number & probability.'],
   ['model, model_id, service, real_model', 'Who answered.'], ['chat & messages', 'The chat until now, as a text & as a list. Give one of them back under <b>messages</b> to go on.'], ['sources', 'With <b>search</b> or <b>page</b>: a list with number, title, url, site & date.'], ['thinking', 'What the model wrote while it was thinking.'], ['finish', 'stop (complete), length (cut at max_tokens), cut (broke off) or tool.'], ['usage', 'Tokens of the question & the answer, if the service tells them.'], ['seconds', 'How long it took.'], ['tried, dropped & notes', 'Which models did not answer & why, which settings were refused, & anything else you must know.'], ['url, width, height & seed', 'With <b>picture</b>. Use <b>Get Contents of URL</b> to load it.'], ['models & count', 'With <b>models</b>: name, maker, service, photos, thinks, stores_chats & more.']
 ];
 export const ERRORS = [
@@ -62,6 +65,8 @@ export const PRESETS = [
   ['Question', { prompt: 'Why do we see lightning before we hear thunder?', language: 'English', max_tokens: 400 }],
   ['Data', { prompt: 'Asha Verma, 98100 12345, wants 3 cakes on Friday. She lives in Pune.', json: { name: 'text', phone: 'text', city: 'text', cakes: 'number', day: 'text' } }],
   ['Choices', { prompt: 'The parcel came late & the box was broken.', system: 'Judge the mood of this customer.', choices: ['happy', 'neutral', 'angry'], team: true }],
+  ['Decision', { prompt: 'Is this message a scam?', context: 'Dear customer, your electricity will be cut tonight. Call this number at once & pay.', decide: true }],
+  ['Sorting', { prompt: 'Which folder fits this file?', items: ['Electricity bill', 'Photo of the dog', 'Train ticket to Goa'], choices: ['Bills', 'Pets', 'Travel'] }],
   ['Tools', { prompt: 'Remind me to buy milk at 6 in the evening.', tools: { create_reminder: 'Creates a reminder. Arguments: text, time (HH:MM)', get_battery_level: 'Tells how full the battery is. No arguments' } }],
   ['Memory', { prompt: 'My name is Meera. What is my name?', memory: 'my chat' }],
   ['Web search', { prompt: 'What is the newest iOS version?', search: true }],

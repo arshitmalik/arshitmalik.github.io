@@ -3,11 +3,16 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
+  "scripts": {
+    "build": "node build.mjs"
+  },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@noble/ciphers": "2.5.0",
     "esbuild": "0.28.2",
+    "mediabunny": "1.66.8",
     "pdfjs-dist": "5.4.624",
-    "temml": "0.14.1"
+    "temml": "0.14.1",
+    "three": "0.188.0"
   }
 }

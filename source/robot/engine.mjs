@@ -19,7 +19,7 @@ export const allowed = u => { try { const x = new URL(u); return x.protocol === 
 export const get = async (u, o = {}, ms = 25000) => {
   if (!allowed(u)) throw new TypeError('address not allowed');
   const { signal, ...rest } = o, c = AbortSignal.timeout(ms), s = signal ? AbortSignal.any([signal, c]) : c;
-  const r = await fetch(u, { ...rest, signal: s, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_4 like Mac OS X) AppleWebKit/605.1.15', ...(o.headers || {}) } });
+  const r = await fetch(u, { ...rest, signal: s, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PocketAI-daily-check/1.6)', ...(o.headers || {}) } });
   const x = (await r.text()).slice(0, 6e6); return { status: r.status, headers: r.headers, url: r.url || u, text: async () => x, json: async () => JSON.parse(x) };
 };
 

@@ -322,3 +322,96 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 === Pyodide 0.29.5 (Python), loaded from jsDelivr only when a program runs ===
 Mozilla Public License 2.0, https://github.com/pyodide/pyodide
+
+=== The Studio: files in lib/, loaded only when a tool needs them ===
+
+--- Transformers.js 4.3.2 & Tokenizers 0.2.0 by Hugging Face (run models on the device), part of lib/phone-*.js ---
+Apache License 2.0, the same text as above. https://github.com/huggingface/transformers.js
+
+--- ONNX Runtime Web 1.31.0-dev.20260914 by Microsoft (calculates the models), files lib/ort-* & part of lib/phone-*.js ---
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- three.js 0.188.0 (3-D objects), part of lib/show3d-*.js ---
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--- Mediabunny 1.66.8 (writes & reads video files), part of lib/film-*.js ---
+Mozilla Public License 2.0, https://www.mozilla.org/MPL/2.0/
+It was not changed. Its source: https://github.com/Vanilagy/mediabunny
+
+--- Real-ESRGAN by Xintao Wang & others (makes pictures 4 times larger), file lib/grow-x4.onnx: the model realesr-general-x4v3 in another file format ---
+BSD 3-Clause License
+
+Copyright (c) 2021, Xintao Wang
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+=== Models that the device loads from Hugging Face, only when a person asks for them ===
+Supertonic 3 (voices): OpenRAIL-M. This licence has rules of use, for example: no deceiving, no harming, no copying of real people. https://huggingface.co/open-world-group/Supertonic-3-ONNX
+Whisper base & small by OpenAI (listening): Apache License 2.0. https://huggingface.co/onnx-community/whisper-base , https://huggingface.co/onnx-community/whisper-small
+IS-Net (cutting out): MIT License. https://huggingface.co/xrds/isnet-general-onnx-int8
+Depth Anything V2 small (near & far): Apache License 2.0. https://huggingface.co/onnx-community/depth-anything-v2-small
+Chronos 2 small by Amazon (forecasts): Apache License 2.0. https://huggingface.co/OpenSTEF/chronos-2-small-onnx

@@ -1,0 +1,13 @@
+/* Videos, songs, 3-D objects & other big results. They are too big for the list of chats, so they lie in the browser's own data store (IndexedDB), on this device only. The chat keeps a small note. */
+const NAME = 'pocket-studio'; let db = null; const mem = new Map();
+const open = () => db = db || new Promise((ok, no) => { try { const r = indexedDB.open(NAME, 1); r.onupgradeneeded = () => { r.result.createObjectStore('files', { keyPath: 'id' }); }; r.onsuccess = () => { r.result.onclose = () => { db = null; }; ok(r.result); }; r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked')); } catch (e) { no(e); } }).catch(e => { db = null; throw e; });
+const act = async (mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction('files', mode), q = f(t.objectStore('files')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error || new Error('not stored')); }); };
+/* Apple's engine once lost blobs that came from a stream, so the bytes themselves are stored */
+export const put = async (id, blob, more = {}) => { const r = Object.assign({ id, t: Date.now(), type: blob.type, size: blob.size }, more); mem.set(id, blob); if (mem.size > 6) mem.delete(mem.keys().next().value); try { r.b = await blob.arrayBuffer(); await act('readwrite', s => s.put(r)); return true; } catch (e) { return false; } };
+export const get = async id => { if (mem.has(id)) return mem.get(id); try { const r = await act('readonly', s => s.get(id)); if (!r || !r.b) return null; const b = new Blob([r.b], { type: r.type }); mem.set(id, b); if (mem.size > 6) mem.delete(mem.keys().next().value); return b; } catch (e) { return null; } };
+export const drop = async ids => { ids.forEach(i => mem.delete(i)); try { await act('readwrite', s => { ids.forEach(i => s.delete(i)); }); } catch (e) {} };
+/* names & sizes only: the files themselves stay where they are */
+export const list = async () => { const out = []; try { const d = await open(); await new Promise((ok, no) => { const q = d.transaction('files').objectStore('files').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return ok(); const { b, ...r } = c.value; out.push(r); c.continue(); }; q.onerror = () => no(q.error); }); } catch (e) {} return out; };
+export const total = async () => (await list()).reduce((a, r) => a + (r.size || 0), 0);
+/* files whose message was deleted long ago go too */
+export const sweep = async keep => { const L = (await list()).filter(r => !keep.has(r.id) && Date.now() - r.t > 3 * 864e5).map(r => r.id); if (L.length) await drop(L); return L.length; };
