@@ -1,6 +1,6 @@
 # Pocket AI: daily check of 28 December 2026
 
-15 of 17 models answer. Next check: about 29 December at 18:21 (India).
+15 of 17 models answer. Next check: about 29 December at 22:20 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
@@ -20,7 +20,31 @@
 | MiniCPM-V 4.7 | OpenBMB demo | works | `gg` | 29 December 2026 |
 | LFM3 1.7B | Kilo | works | `gg` | 29 December 2026 |
 | Nemotron 3.5 Lightning 30B | Pollinations | works, but the harder sum was wrong | `hh` | 29 December 2026 |
-| flm | flm | works | `hg` | 29 December 2026 |
+| flm | flm | works, but the harder sum was wrong | `hh` | 29 December 2026 |
+
+## Studio
+
+| Model | Kind | Today | Last 30 days |
+|---|---|---|---|
+| SANA-Video 2.5 | video | works | `g` |
+| LTX 2.5 | video | works | `g` |
+| MiniMax H3 Turbo | video | works | `g` |
+| FLUX.3 Klein | edit | works | `g` |
+| Qwen Image 2.1 Turbo | edit | works | `g` |
+| Qwen Image 2.1 Turbo | pic | works | `g` |
+| Z-Image Turbo | pic | works | `g` |
+| ACE Music 1 | music | works | `g` |
+| Stable Audio 3 | music | works | `g` |
+| Stable Audio 3 small | sound | works | `g` |
+| TRELLIS 2 Turbo | three | works | `g` |
+| Valen Decision 1.5 4B | decide | works | `g` |
+| Valen Decision 1.5 2B | decide | works | `g` |
+| Supertonic 3 | phone | works | `g` |
+| Whisper base | phone | works | `g` |
+| Whisper small | phone | works | `g` |
+| IS-Net | phone | works | `g` |
+| Depth Anything V2 small | phone | works | `g` |
+| Chronos 2 small | phone | works | `g` |
 
 Last 30 days: g right, h the harder sum was wrong, l limit reached, b no answer, x fault of the robot.
 
