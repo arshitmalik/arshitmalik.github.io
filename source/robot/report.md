@@ -1,17 +1,17 @@
 # Pocket AI: daily check of 28 December 2026
 
-21 of 22 models answer. Next check: 29 December at 3:17 (India).
+20 of 22 models answer. Next check: about 29 December at 8:16 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
 | Nemotron 3.5 Super 120B | Kilo | works | `gg` | 29 December 2026 |
-| INTELLECT-4 284B | Kilo | works | `lg` | 29 December 2026 |
+| INTELLECT-4 284B | Kilo | limit reached | `ll` | 29 December 2026 |
 | Particle 1 | Kilo | limit reached | `ll` | 29 December 2026 |
 | Step 3.7 Flash | StepFun demo | works | `gg` | 29 December 2026 |
 | Glyph Cluster | Kilo | works | `gg` | 29 December 2026 |
 | Beam 1.0 | Kilo | works | `gg` | 29 December 2026 |
 | Qwen 3.8 27B | OVHcloud | works | `gg` | 29 December 2026 |
-| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `gh` | 29 December 2026 |
+| Gemma 4 26B | Kilo | works | `gg` | 29 December 2026 |
 | Solar Mini 4.5 | Kilo | works | `gg` | 29 December 2026 |
 | Nemotron 3.5 Lightning 30B | Kilo | works | `gg` | 29 December 2026 |
 | Nemotron 3 Nano Omni 30B | Kilo | works | `gg` | 29 December 2026 |
