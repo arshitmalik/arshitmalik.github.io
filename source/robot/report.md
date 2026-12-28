@@ -1,32 +1,32 @@
-# Pocket AI: daily check of 27 December 2026
+# Pocket AI: daily check of 28 December 2026
 
-20 of 22 models answer. Next check: 28 December at 3:17 (India).
+21 of 22 models answer. Next check: 29 December at 3:17 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
-| Nemotron 3.5 Super 120B | Kilo | works | `g` | 28 December 2026 |
-| INTELLECT-4 284B | Kilo | limit reached | `l` | 28 December 2026 |
-| Particle 1 | Kilo | limit reached | `l` | 28 December 2026 |
-| Step 3.7 Flash | StepFun demo | works | `g` | 28 December 2026 |
-| Glyph Cluster | Kilo | works | `g` | 28 December 2026 |
-| Beam 1.0 | Kilo | works | `g` | 28 December 2026 |
-| Qwen 3.8 27B | OVHcloud | works | `g` | 28 December 2026 |
-| Gemma 4 26B | Kilo | works | `g` | 28 December 2026 |
-| Solar Mini 4.5 | Kilo | works | `g` | 28 December 2026 |
-| Nemotron 3.5 Lightning 30B | Kilo | works | `g` | 28 December 2026 |
-| Nemotron 3 Nano Omni 30B | Kilo | works | `g` | 28 December 2026 |
-| Flint 1.1 | Kilo | works | `g` | 28 December 2026 |
-| Qwen 3 30B | Free.ai | works | `g` | 28 December 2026 |
-| GLM-4 Flash | JarvisClaw | works | `g` | 28 December 2026 |
-| Qwen 3 14B | TensorNet | works, but the harder sum was wrong | `h` | 28 December 2026 |
-| MiniCPM5 15B | OpenBMB demo | works | `g` | 28 December 2026 |
-| MiniCPM-V 4.7 | OpenBMB demo | works | `g` | 28 December 2026 |
-| LFM3 1.7B | Kilo | works | `g` | 28 December 2026 |
-| Kilo Auto Free | Kilo | works | `g` | 28 December 2026 |
-| OpenRouter Free | Kilo | works | `g` | 28 December 2026 |
-| Nemotron 3.5 Lightning 2 30B | Pollinations | works, but the harder sum was wrong | `h` | 28 December 2026 |
-| flm | flm | works, but the harder sum was wrong | `h` | 28 December 2026 |
-| Nemotron 3 Ultra 550B | Kilo | switched off (error 404) | `b` | 28 December 2026 |
+| Nemotron 3.5 Super 120B | Kilo | works | `gg` | 29 December 2026 |
+| INTELLECT-4 284B | Kilo | works | `lg` | 29 December 2026 |
+| Particle 1 | Kilo | limit reached | `ll` | 29 December 2026 |
+| Step 3.7 Flash | StepFun demo | works | `gg` | 29 December 2026 |
+| Glyph Cluster | Kilo | works | `gg` | 29 December 2026 |
+| Beam 1.0 | Kilo | works | `gg` | 29 December 2026 |
+| Qwen 3.8 27B | OVHcloud | works | `gg` | 29 December 2026 |
+| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `gh` | 29 December 2026 |
+| Solar Mini 4.5 | Kilo | works | `gg` | 29 December 2026 |
+| Nemotron 3.5 Lightning 30B | Kilo | works | `gg` | 29 December 2026 |
+| Nemotron 3 Nano Omni 30B | Kilo | works | `gg` | 29 December 2026 |
+| Flint 1.1 | Kilo | works | `gg` | 29 December 2026 |
+| Qwen 3 30B | Free.ai | works | `gg` | 29 December 2026 |
+| GLM-4 Flash | JarvisClaw | works | `gg` | 29 December 2026 |
+| Qwen 3 14B | TensorNet | works, but the harder sum was wrong | `hh` | 29 December 2026 |
+| MiniCPM5 15B | OpenBMB demo | works | `gg` | 29 December 2026 |
+| MiniCPM-V 4.7 | OpenBMB demo | works | `gg` | 29 December 2026 |
+| LFM3 1.7B | Kilo | works | `gg` | 29 December 2026 |
+| Kilo Auto Free | Kilo | works | `gg` | 29 December 2026 |
+| OpenRouter Free | Kilo | works | `gg` | 29 December 2026 |
+| Nemotron 3.5 Lightning 2 30B | Pollinations | works, but the harder sum was wrong | `hh` | 29 December 2026 |
+| flm | flm | works, but the harder sum was wrong | `hh` | 29 December 2026 |
+| Nemotron 3 Ultra 550B | Kilo | switched off (error 404) | `bb` | 29 December 2026 |
 
 Last 30 days: g right, h the harder sum was wrong, l limit reached, b no answer, x fault of the robot.
 
