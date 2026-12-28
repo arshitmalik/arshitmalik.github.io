@@ -25,7 +25,7 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 
 | Tool | Who does the work | Limit |
 |---|---|---|
-| Film from a topic, with pictures, moving camera, voice, captions & music | The device. Only the script & the pictures come from free services | None. About one picture every 45 seconds |
+| Film from a topic, with pictures, moving camera, voice, captions & music | The device. Only the script & the pictures come from free services | None. The free painter makes one picture every 45 seconds. With an own free key of Hugging Face, a faster painter works first |
 | AI video, song, sound effect, 3-D object, changing a photo | Public demos at Hugging Face: SANA-Video 2.5, LTX 2.5, MiniMax H3, ACE Music, Stable Audio 3, TRELLIS 2, FLUX.3 Klein, Qwen Image 2.1, Z-Image | The free graphics time of Hugging Face: about 2 minutes a day without an account, 5 with a free one |
 | Decide: compare, yes or no, rate, sort, find in a photo | The decision model Valen Decision 1.5. When it is silent, up to 5 text models vote | None known |
 | Forecast from your own numbers | The device (Chronos 2 small) | None |

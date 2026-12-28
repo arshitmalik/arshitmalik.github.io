@@ -122,11 +122,11 @@ export const facts = async all => {
 /* ---------- pictures ---------- */
 export const SHAPES = { square: [768, 768], portrait: [576, 768], tall: [432, 768], landscape: [768, 576], wide: [768, 432] };
 export const picUrl = (prompt, shape, seed) => { const [w, h] = SHAPES[shape] || SHAPES.square; return CFG.pic + E(prompt.replace(/\s+/g, ' ').slice(0, 900)) + '?width=' + w + '&height=' + h + '&seed=' + seed + '&nologo=true'; };
-export const loadPic = async (u, sig, say = () => {}) => {
-  for (let i = 0; i < 6; i++) {
+export const loadPic = async (u, sig, say = () => {}, tries = 6) => {
+  let bad = 0; for (let i = 0; i < tries; i++) {
     let r; try { r = await via(env.test ? env.test + '/pic?u=' + E(u) : u, { signal: sig, referrerPolicy: 'no-referrer' }); } catch (e) { if (sig && sig.aborted) throw e; if (i > 1) throw new Error('no connection to the picture service'); await sleep(2500, sig); continue; }
     if (r.ok && /image/.test(r.headers.get('content-type') || '')) return await r.blob();
-    const t = await r.text().catch(() => ''); const m = /retry after (\d+)\s*s/i.exec(t); let w = m ? +m[1] + 1 : +(r.headers.get('retry-after') || 0) || (r.status === 402 || r.status === 429 ? 46 : 6); if (w > 100 || i === 5) throw new Error(r.status === 402 || r.status === 429 ? 'the free limit of the picture service is used up for now' : 'the picture service did not answer');
+    const t = await r.text().catch(() => ''); const m = /retry after (\d+)\s*s/i.exec(t); let w = m ? +m[1] + 1 : +(r.headers.get('retry-after') || 0) || (r.status === 402 || r.status === 429 ? 46 : 6); /* "wait 45 seconds" is normal. Any other fault may come only a few times */ if (r.status !== 402 && r.status !== 429 && ++bad > (tries > 6 ? 5 : 2)) i = tries - 1; if (w > 100 || i === tries - 1) throw new Error(r.status === 402 || r.status === 429 ? 'the free limit of the picture service is used up for now' : 'the picture service did not answer');
     while (w > 0) { say(w); await sleep(1000, sig); w--; } say(0);
   } throw new Error('the picture service did not answer');
 };
