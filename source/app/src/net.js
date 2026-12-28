@@ -39,12 +39,15 @@ async function* lines(body) { const r = body.getReader(), d = new TextDecoder();
 export const cutThink = s => { let t = '', x = s; const m = /^\s*<(think|thinking|reasoning)>/i.exec(s); if (m) { const e = s.search(new RegExp('</' + m[1] + '>', 'i')); if (e < 0) return { think: s.slice(m[0].length), text: '' }; t = s.slice(m[0].length, e); x = s.slice(e).replace(/^<\/[a-z]+>\s*/i, ''); } else { const e = /<\/(think|thinking)>/i.exec(s); if (e && e.index < s.length) { t = s.slice(0, e.index); x = s.slice(e.index + e[0].length).replace(/^\s+/, ''); } } return { think: t.trim(), text: x }; };
 const limitText = s => s.length < 420 && /(free|daily|monthly|hourly) (limit|quota|allowance)|rate.?limit|too many requests|insufficient_quota|temporarily busy across/i.test(s);
 
+/* some services pack a used-up limit into another error: Kilo sent 422 with "Key limit exceeded (daily limit) ... resets 2026-12-29T00:00:00.000Z" */
+const usedUp = s => /limit exceeded|exceeded (your|the) [a-z ]{0,20}(limit|quota)|quota exceeded|daily limit|rate.?limit(ed)?\b|too many requests/i.test(s);
 const fail = async (r, m) => {
-  const t = (await r.text().catch(() => '')).slice(0, 700), S = env.S, ra = +(r.headers.get('retry-after') || 0), low = t.toLowerCase(); let w = 6e4, whole = false;
-  if (r.status === 429 || r.status === 402) { const s = /retry (?:after|in) (\d+) ?s/i.exec(t); w = ra ? ra * 1e3 : s ? +s[1] * 1e3 : /per day|daily|a day|per year/i.test(low) ? 36e5 : 6e4; whole = !/upstream|provider returned|capacity|for this model|this model/i.test(low); }
+  const t = (await r.text().catch(() => '')).slice(0, 700), S = env.S, ra = +(r.headers.get('retry-after') || 0), low = t.toLowerCase(); let w = 6e4, whole = false; const full = r.status === 429 || r.status === 402, hid = !full && r.status !== 401 && r.status !== 404 && usedUp(low);
+  if (hid) { const d = /resets?\D{0,12}(20\d\d-\d\d-\d\dt[\d:.]+z)/i.exec(t), left = d ? Date.parse(d[1]) - T() : 0; w = left > 0 ? left + 6e4 : /daily|per day|a day/i.test(low) ? 36e5 : 18e4; }
+  else if (full) { const s = /retry (?:after|in) (\d+) ?s/i.exec(t); w = ra ? ra * 1e3 : s ? +s[1] * 1e3 : /per day|daily|a day|per year/i.test(low) ? 36e5 : 6e4; whole = !/upstream|provider returned|capacity|for this model|this model/i.test(low); }
   else if (r.status === 404 || r.status === 400 || r.status === 422) { w = 9e5; if (m.g === 'new' && r.status === 404) { m.off = true; (S.gone404 = S.gone404 || {})[m.id] = T(); } } else if (r.status === 401 || r.status === 403) { w = 36e5; whole = !/model/i.test(low); } else w = 45e3;
-  w = Math.min(w, 432e5); S.cool[whole ? '@' + m.h : m.id] = T() + w; note(m, 0, r.status === 429 || r.status === 402 ? 'limit' : r.status === 404 ? 'gone' : 'error ' + r.status); if (whole) S.cool['@' + m.h] = T() + w;
-  throw err(r.status === 429 || r.status === 402 ? 'limit' : 'http', 'HTTP ' + r.status, { status: r.status, body: t, wait: ra * 1e3 || w });
+  w = Math.min(w, 432e5); S.cool[whole ? '@' + m.h : m.id] = T() + w; note(m, 0, full || hid ? 'limit' : r.status === 404 ? 'gone' : 'error ' + r.status); if (whole) S.cool['@' + m.h] = T() + w;
+  throw err(full || hid ? 'limit' : 'http', 'HTTP ' + r.status, { status: r.status, body: t, wait: ra * 1e3 || w });
 };
 
 /* one request to one model */
