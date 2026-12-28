@@ -19,12 +19,12 @@ const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x);
 
 /* ---------- one clock for everything that moves ---------- */
 let S = null, tried = false, raf = 0, slow = 0, scale = 1; const L = new Set(), T0 = 20 + Math.random() * 380, secs = t => window.__tipfix || (T0 + t / 1000) % 3000;
-const room = () => { if (!tried) { tried = true; try { S = studio(); } catch (e) { S = null; } } return S && !S.lost ? S : null; };
+let built = 0; const room = () => { if (S && S.lost && built < 5) { S = null; tried = false; } if (!tried) { tried = true; built++; try { S = studio(); } catch (e) { S = null; } } return S && !S.lost ? S : null; };      /* phones take the drawing room back in the background: then it is built again */
 const dpr = most => Math.min(devicePixelRatio || 1, most || 3) * scale;
 const beat = t => {
   raf = 0; let busy = false; for (const v of [...L]) {
-    if (!v.cv.isConnected) { L.delete(v); continue; } if (v.off || (v.cover && v.cover())) { v.last = 0; busy = true; continue; } const gap = v.fps && v.fps < 60 ? 1000 / v.fps : 0; if (v.last && t - v.last < gap - 5) { busy = true; continue; }
-    const real = v.last ? t - v.last : 16; if (v.last && !gap && real < 900 && !window.__tipfix) { slow = real > 42 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && scale > .5) { scale *= .8; slow = 0; } } v.last = t;
+    if (!v.cv.isConnected) { L.delete(v); continue; } if (v.off) { v.last = 0; continue; } if (v.cover && v.cover()) { v.last = 0; busy = true; continue; } const gap = 1000 / (v.fps || 60); if (v.last && t - v.last < gap - 5) { busy = true; continue; }
+    const real = v.last ? t - v.last : 16; if (v.last && gap < 17 && real < 900 && !window.__tipfix) { slow = real > 42 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && scale > .5) { scale *= .8; slow = 0; } } v.last = t;
     try { if (v.frame(t, Math.min(.05, real / 1000)) === false) { L.delete(v); v.last = 0; } else busy = true; } catch (e) { L.delete(v); console.warn(e); v.fail && v.fail(); } }
   if (busy && !document.hidden) raf = requestAnimationFrame(beat);
 };
@@ -38,9 +38,9 @@ let lean = 0; if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent
 const PLAIN = '<svg viewBox="0 0 62 78" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" x2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset=".5" stop-color="#d98232"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><path d="M4 7h54l-7 62a6 6 0 0 1-6 5H17a6 6 0 0 1-6-5z" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="2.5"/><path d="M8.5 20h45l-5 43h-35z" fill="url(#tpg)"/><ellipse cx="31" cy="20" rx="22.5" ry="5" fill="#ffd9a0"/><ellipse cx="31" cy="7" rx="27" ry="5.500" fill="none" stroke="#fff" stroke-width="2.500"/></svg>';
 
 /* ---------- the big button ---------- */
-const H = 84, PAD = { x: 18, t: 84, b: 22 };
+const H = 84, PAD = { x: 18, t: 84, b: 22 }; let one = null, early = true;
 export const pill = (o = {}) => {
-  let s = get(); if (now() - s.subt > 25000) s = put({ sub: s.subt ? s.sub + 1 : 0, subt: now() }); const thank = paid(), t1 = thank ? W.PAID[0] : W.TITLE, t2 = thank ? W.PAID[1] : W.SUBS[s.sub % W.SUBS.length];
+  let s = get(); if (now() - s.subt > 25000) s = put({ sub: s.subt ? s.sub + 1 : 0, subt: now() }); const thank = paid(), t1 = thank ? W.PAID[0] : W.TITLE, t2 = thank ? W.PAID[1] : W.SUBS[s.sub % W.SUBS.length]; if (one && one.key === t1 + t2 && !one.b.isConnected) { setTimeout(() => run(one.v), 0); return one.b; }
   const cv = h('canvas', { 'aria-hidden': 'true' }), b = h('button.bribe', { type: 'button', 'aria-label': thank ? t1 + '. ' + t2 + ' Open it again' : LABEL + '. ' + t2, 'aria-haspopup': 'dialog', onclick: () => { const r = b.getBoundingClientRect(); open({ ...o, from: [r.left + 46, r.top + 10], back: b }); } }, h('span.plain', { html: PLAIN }), cv, h('span.words', h('b', t1), h('small', t2)));
   const tea = slosh(), v = { cv, fps: 60, born: 0, w: 0, lev: .16, sip: 0, q: [0, 0, 9], z: [0, 0], hot: 0, warm: 0, sx: { a: 0, v: 0 }, cover: o.cover };
   v.fail = () => b.classList.remove('live');
@@ -50,10 +50,12 @@ export const pill = (o = {}) => {
     const round = age % 52, sips = Math.floor(round / 7), goal = thank || calm ? .92 : Math.max(.16, .92 - Math.min(6, sips) * .125); if (sips !== v.sip) { v.sip = sips; tea.push(sips ? 1.5 : 2.6); } v.lev += (goal - v.lev) * Math.min(1, dt * (goal > v.lev ? 2.4 : 5)); v.q[2] += dt; v.hot += (v.warm - v.hot) * Math.min(1, dt * 7); const lean1 = tea.step(dt) + lean;
     const X = v.sx; X.v += (-X.a * 420 - X.v * 13) * dt; X.a += X.v * dt; b.style.setProperty('--sx', (1 + X.a).toFixed(4)); b.style.setProperty('--sy', (1 - X.a * 1.5).toFixed(4));
     const px = PAD.x + w / 2, py = PAD.t + H / 2, gx = PAD.x + 45, gy = PAD.t + H - 16, B = []; for (let i = 0; i < 10; i++) { if (i < 6) { const per = 5.2 + (i * 37 % 11) * .47, u = calm ? .5 + i * .06 : (T / per + i * .173) % 1, k = Math.floor(T / per + i * .173), seat = ((i * .618 + k * .37) % 1), x = gx + 74 + seat * (w - 74 - 45 - 44), r0 = 4.2 + (i * 29 % 7) * .72, up = u < .35 ? -7 + ease(u / .35) * 13 : 6 + ease((u - .35) / .5) * (22 + i * 5 % 17); if (x > px + w / 2 - 34 || w < 200) { B.push(0, 0, 0, 0); continue; } B.push(x + Math.sin(T * 1.3 + i) * 2.4 * u, py - H / 2 - up, r0 * ease(Math.min(1, u / .3)) * (u > .84 ? 1 : 1), u > .84 ? (u - .84) / .16 : 0); } else if (i < 8) { const x = px + (i === 6 ? -.12 : .55) * w / 2 + 20 * Math.sin(T * .13 + i * 3); B.push(x, py + H / 2 - 2 + 3.4 * Math.sin(T * .8 + i * 2), 5.4, 0); } else B.push(0, 0, 0, 0); }
-    R.draw('pill', cw, ch, dpr(3), { T, L: light(), AA: 4, P: [px, py, w / 2, H / 2], G: [gx, gy, 92, 0], Q: [v.q[0], v.q[1], calm ? 9 : v.q[2], 0], Z: [v.z[0], v.z[1], 0, 0], B, HOT: v.hot, LEV: v.lev, TILT: lean1 }, cv); if (!b.classList.contains('live')) b.classList.add('live'); v.fps = t - v.touch > 14000 ? 30 : 60; return !calm; };
+    /* sparks: 4 in the steam, 7 on the rim. Each one flares up, & then the next one comes somewhere else */
+    const SP = [], hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }; for (let i = 0; i < 11; i++) { const u = T * .55 + hash(i, 1) * 7, k = Math.floor(u), a = hash(i, k), c = hash(k, i + 4), r = (3.6 + 5.2 * hash(i, k + 9)) * Math.sin((u - k) * Math.PI); SP.push(...(i < 4 ? [gx - 46 + a * 110, 26 + c * (gy - 112)] : [px + (a * 2 - 1) * (w / 2 - 6), py + (c > .5 ? 1 : -1) * (H / 2 - 3 - 9 * (c * 7 % 1))]), r, hash(i, k + 2)); }
+    R.draw('pill', cw, ch, dpr(2.6), { SP, T, L: light(), AA: 4, P: [px, py, w / 2, H / 2], G: [gx, gy, 92, 0], Q: [v.q[0], v.q[1], calm ? 9 : v.q[2], 0], Z: [v.z[0], v.z[1], 0, 0], B, HOT: v.hot, LEV: v.lev, TILT: lean1 }, cv); if (!b.classList.contains('live')) b.classList.add('live'); v.fps = t - v.touch > 14000 ? 30 : 60; return !calm; };
   const at = e => { const r = b.getBoundingClientRect(); v.z = [e.clientX - r.left + PAD.x, e.clientY - r.top + PAD.t]; v.touch = performance.now(); return v.z; };
   b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const x0 = v.z[0]; at(e); v.warm = 1; tea.push(Math.max(-.4, Math.min(.4, (v.z[0] - x0) * .012))); } }); b.addEventListener('pointerleave', () => { v.warm = 0; }); b.addEventListener('pointerdown', e => { const z = at(e); v.q = [z[0], z[1], 0]; v.warm = 1; v.sx.v = .55; tea.push(2.2); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, e => { if (e.pointerType !== 'mouse') v.warm = 0; });
-  b._v = v; if (watch) watch.observe(b); setTimeout(() => run(v), 60); return b;
+  b._v = v; if (watch) watch.observe(b); one = { key: t1 + t2, b, v }; setTimeout(() => run(v), early ? 320 : 60); early = false; return b;
 };
 
 /* ---------- the chai glass that looks out of the pocket, & its speech bubble ---------- */
@@ -65,7 +67,7 @@ export const cup = o => {
   v.frame = (t, dt) => { const R = room(); if (!R || !R.ready('cup')) return !!R; const calm = still(), g = want(); v.lev += (g - v.lev) * Math.min(1, calm ? 1 : dt * 3); v.glow += ((talk ? 1 : .55) - v.glow) * Math.min(1, dt * 4); R.draw('cup', 84, 112, dpr(3), { T: calm ? 61.5 : secs(t), L: light(), AA: 4, G: [42, 98, 60, 0], LEV: v.lev, TILT: calm ? 0 : tea.step(dt) + lean, GLOW: v.glow }, cv); if (!b.classList.contains('live')) b.classList.add('live'); return !calm && (talk || t < v.until || Math.abs(g - v.lev) > .004); };
   const wake = (sec = 3, push = 0) => { v.until = Math.max(v.until, performance.now() + sec * 1000); if (push) tea.push(push); run(v); };
   const look = () => { const up = !!o.show(); if (b.classList.contains('up') !== up) { b.classList.toggle('up', up); b.tabIndex = up ? 0 : -1; b.setAttribute('aria-hidden', String(!up)); if (up) wake(2.6, 2); o.moved && o.moved(up); } const n = o.bars ? o.bars.offsetHeight : 0; if (look.n !== n) { look.n = n; o.host.style.setProperty('--barsup', n + 'px'); } if (talk && !up) hush(); return up; };
-  const go = () => { const r = b.getBoundingClientRect(); hush(); open({ ...o.open, from: [r.left + r.width / 2, r.top + 20], back: b }); };
+  const go = () => { const r = b.getBoundingClientRect(); hush(); open({ ...o.open, from: [r.left + r.width / 2, r.top], back: b }); };
   const hush = why => { if (!talk) return; const k = talk; talk = null; k.close(); o.room && o.room(0); wake(1.6, -1.4); if (why) o.after && o.after(why); };
   /* chooses the next line: a moment that fits now goes first, else the next one in the row */
   const line = f => { const s = get(), d = today(), hot = s.c < 3 && W.NOW.find(x => s.used[x.k] !== d && x.w(f)); if (hot && s.i > 0) { put({ used: { ...s.used, [hot.k]: d } }); return hot; } for (let k = 0; k < W.LINES.length; k++) { const x = W.LINES[(s.i + k) % W.LINES.length]; if (!x.w || x.w(f)) { put({ i: (s.i + k + 1) % W.LINES.length }); return x; } } return W.LINES[3]; };

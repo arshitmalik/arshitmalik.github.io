@@ -13,13 +13,12 @@
 @media(max-width:359px){.bribe .words{left:92px;right:12px}.bribe b{font-size:21px}.bribe small{font-size:12.500px}}
 
 /* the chai glass that looks out of the denim pocket */
-.tipcup{position:absolute;right:10px;bottom:calc(100% - 22px + var(--barsup,0px));width:84px;height:112px;margin:0 -10px 0 0;z-index:0;pointer-events:none;transform:translateY(96px);visibility:hidden;transition:transform .42s cubic-bezier(.5,0,.75,0),visibility 0s .42s}
+.tipcup{position:absolute;right:14px;bottom:calc(100% - 16px + var(--barsup,0px));width:56px;height:72px;z-index:0;border-radius:16px;transform:translateY(96px);visibility:hidden;transition:transform .42s cubic-bezier(.5,0,.75,0),visibility 0s .42s}
 .tipcup.up{transform:none;visibility:visible;transition:transform .75s cubic-bezier(.2,1.7,.35,1),visibility 0s}
-.tipcup canvas{position:absolute;inset:0;width:84px;height:112px;opacity:0}
-.tipcup.live canvas{opacity:1}.tipcup .plain{position:absolute;left:19px;bottom:12px;width:46px;filter:drop-shadow(0 2px 5px rgba(150,60,0,.4))}.tipcup.live .plain{display:none}
-.tipcup.up::after{content:"";position:absolute;inset:34px 14px 6px;pointer-events:auto;border-radius:16px}
+.tipcup canvas{position:absolute;left:-14px;top:-34px;width:84px;height:112px;opacity:0;pointer-events:none}
+.tipcup.live canvas{opacity:1}.tipcup .plain{position:absolute;left:5px;bottom:6px;width:46px;filter:drop-shadow(0 2px 5px rgba(150,60,0,.4))}.tipcup.live .plain{display:none}
 .tipcup:active canvas{transform:scale(1.070,.940);transform-origin:50% 88%}
-.tipcup:focus-visible{outline:0}.tipcup:focus-visible::after{outline:3px solid var(--link)}
+.tipcup:focus-visible{outline:3px solid var(--link);outline-offset:0;border-radius:16px}
 
 /* its speech bubble */
 .tiptalk{position:absolute;right:8px;bottom:calc(100% + 72px + var(--barsup,0px));width:min(338px,calc(100% - 16px));min-height:96px;z-index:5;color:var(--ink)}
