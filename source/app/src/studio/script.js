@@ -1,7 +1,7 @@
 /* What the text model is told when it writes a film, & the check of what comes back. Kept apart, so that I can try it alone with real models. */
 import { clamp } from '../core.js';
 const NAME = { en: 'English', hi: 'Hindi, in Devanagari letters', hinglish: 'Hindi, in Devanagari letters', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', nl: 'Dutch', pl: 'Polish', tr: 'Turkish', id: 'Indonesian', vi: 'Vietnamese', sv: 'Swedish', ro: 'Romanian', cs: 'Czech', da: 'Danish', fi: 'Finnish', hu: 'Hungarian', ar: 'Arabic', ko: 'Korean', ja: 'Japanese', el: 'Greek', ru: 'Russian', uk: 'Ukrainian', bg: 'Bulgarian' };
-export const tongueName = l => NAME[l] || 'the language of the wish';
+export const tongueName = l => NAME[l] || 'the language of the wish (English when the wish is only a name or mixes languages; Hindi always in Devanagari letters)';
 export const FILM = (n, lang = 'en') => `You write short films that are told by one voice over still pictures. A machine paints the pictures from your words, & it knows nothing but these words.
 JSON: {"kind":"story, or facts when the wish is about knowledge","title":"1 to 5 words","mood":"calm, happy, epic, mystery, sad or energetic","world":"in English, 10 to 20 words: the place with its large, unmistakable things (for example: the surface of the Moon with grey craters, the huge blue Earth in a black starry sky)","style":"in English, 8 to 14 words: one look for all pictures (medium, vivid colours, strong clear light)","scenes":[{"say":"what the voice says: 1 or 2 short sentences, 12 to 26 words","see":"in English, 25 to 45 words: the picture"}]}
 Exactly ${n} scenes.
