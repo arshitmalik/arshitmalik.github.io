@@ -1,50 +1,52 @@
-# Pocket AI: daily check of 28 December 2026
+# Pocket AI: daily check of 29 December 2026
 
-16 of 17 models answer. Next check: about 29 December at 23:03 (India).
+14 of 17 models answer. Next check: about 30 December at 0:08 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
-| INTELLECT-4 284B | Kilo | limit reached | `ll` | 29 December 2026 |
-| Particle 1 | Kilo | works | `lg` | 29 December 2026 |
-| Step 3.7 Flash | StepFun demo | works | `gg` | 29 December 2026 |
-| Glyph Cluster | Kilo | works | `gg` | 29 December 2026 |
-| Beam 1.0 | Kilo | works | `gg` | 29 December 2026 |
-| Qwen 3.8 27B | OVHcloud | works | `gg` | 29 December 2026 |
-| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `gh` | 29 December 2026 |
-| Solar Mini 4.5 | Kilo | works | `gg` | 29 December 2026 |
-| Flint 1.1 | Kilo | works | `gg` | 29 December 2026 |
-| Qwen 3 30B | Free.ai | works | `gg` | 29 December 2026 |
-| GLM-4 Flash | JarvisClaw | works | `gg` | 29 December 2026 |
-| Qwen 3 14B | TensorNet | works, but the harder sum was wrong | `hh` | 29 December 2026 |
-| MiniCPM5 15B | OpenBMB demo | works | `gg` | 29 December 2026 |
-| MiniCPM-V 4.7 | OpenBMB demo | works | `gg` | 29 December 2026 |
-| LFM3 1.7B | Kilo | works | `gg` | 29 December 2026 |
-| Nemotron 3.5 Lightning 30B | Pollinations | works, but the harder sum was wrong | `hh` | 29 December 2026 |
-| flm | flm | works, but the harder sum was wrong | `hh` | 29 December 2026 |
+| INTELLECT-4 284B | Kilo | limit reached | `lll` | 30 December 2026 |
+| Particle 1 | Kilo | limit reached | `lgl` | 30 December 2026 |
+| Step 3.7 Flash | StepFun demo | works | `ggg` | 30 December 2026 |
+| Glyph Cluster | Kilo | works | `ggg` | 30 December 2026 |
+| Beam 1.0 | Kilo | works | `ggg` | 30 December 2026 |
+| Qwen 3.8 27B | OVHcloud | works | `ggg` | 30 December 2026 |
+| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `ghh` | 30 December 2026 |
+| Solar Mini 4.5 | Kilo | no answer (error 422) | `ggb` | 30 December 2026 |
+| Flint 1.1 | Kilo | works | `ggg` | 30 December 2026 |
+| Qwen 3 30B | Free.ai | works | `ggg` | 30 December 2026 |
+| GLM-4 Flash | JarvisClaw | works | `ggg` | 30 December 2026 |
+| Qwen 3 14B | TensorNet | works, but the harder sum was wrong | `hhh` | 30 December 2026 |
+| MiniCPM5 15B | OpenBMB demo | works | `ggg` | 30 December 2026 |
+| MiniCPM-V 4.7 | OpenBMB demo | works | `ggg` | 30 December 2026 |
+| LFM3 1.7B | Kilo | works | `ggg` | 30 December 2026 |
+| Nemotron 3.5 Lightning 30B | Pollinations | works, but the harder sum was wrong | `hhh` | 30 December 2026 |
+| flm | flm | works, but the harder sum was wrong | `hhh` | 30 December 2026 |
 
 ## Studio
 
 | Model | Kind | Today | Last 30 days |
 |---|---|---|---|
-| SANA-Video 2.5 | video | works | `g` |
-| LTX 2.5 | video | works | `g` |
-| MiniMax H3 Turbo | video | works | `g` |
-| FLUX.3 Klein | edit | works | `g` |
-| Qwen Image 2.1 Turbo | edit | works | `g` |
-| Qwen Image 2.1 Turbo | pic | works | `g` |
-| Z-Image Turbo | pic | works | `g` |
-| ACE Music 1 | music | works | `g` |
-| Stable Audio 3 | music | works | `g` |
-| Stable Audio 3 small | sound | works | `g` |
-| TRELLIS 2 Turbo | three | works | `g` |
-| Valen Decision 1.5 4B | decide | works | `g` |
-| Valen Decision 1.5 2B | decide | works | `g` |
-| Supertonic 3 | phone | works | `g` |
-| Whisper base | phone | works | `g` |
-| Whisper small | phone | works | `g` |
-| IS-Net | phone | works | `g` |
-| Depth Anything V2 small | phone | works | `g` |
-| Chronos 2 small | phone | works | `g` |
+| Agnes Video 2.5 Flash | video | works | `g` |
+| SANA-Video 2.5 | video | works | `gg` |
+| LTX 2.5 | video | works | `gg` |
+| MiniMax H3 Turbo | video | works | `gg` |
+| FLUX.3 Klein | edit | works | `gg` |
+| Qwen Image 2.1 Turbo | edit | works | `gg` |
+| Agnes Image 2.5 Flash | pic | works | `g` |
+| Qwen Image 2.1 Turbo | pic | works | `gg` |
+| Z-Image Turbo | pic | works | `gg` |
+| ACE Music 1 | music | works | `gg` |
+| Stable Audio 3 | music | works | `gg` |
+| Stable Audio 3 small | sound | works | `gg` |
+| TRELLIS 2 Turbo | three | works | `gg` |
+| Valen Decision 1.5 4B | decide | works | `gg` |
+| Valen Decision 1.5 2B | decide | works | `gg` |
+| Supertonic 3 | phone | works | `gg` |
+| Whisper base | phone | works | `gg` |
+| Whisper small | phone | works | `gg` |
+| IS-Net | phone | works | `gg` |
+| Depth Anything V2 small | phone | works | `gg` |
+| Chronos 2 small | phone | works | `gg` |
 
 Last 30 days: g right, h the harder sum was wrong, l limit reached, b no answer, x fault of the robot.
 
