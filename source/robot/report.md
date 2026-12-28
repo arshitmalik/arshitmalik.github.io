@@ -1,16 +1,16 @@
 # Pocket AI: daily check of 28 December 2026
 
-15 of 17 models answer. Next check: about 29 December at 22:20 (India).
+16 of 17 models answer. Next check: about 29 December at 23:03 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
 | INTELLECT-4 284B | Kilo | limit reached | `ll` | 29 December 2026 |
-| Particle 1 | Kilo | limit reached | `ll` | 29 December 2026 |
+| Particle 1 | Kilo | works | `lg` | 29 December 2026 |
 | Step 3.7 Flash | StepFun demo | works | `gg` | 29 December 2026 |
 | Glyph Cluster | Kilo | works | `gg` | 29 December 2026 |
 | Beam 1.0 | Kilo | works | `gg` | 29 December 2026 |
 | Qwen 3.8 27B | OVHcloud | works | `gg` | 29 December 2026 |
-| Gemma 4 26B | Kilo | works | `gg` | 29 December 2026 |
+| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `gh` | 29 December 2026 |
 | Solar Mini 4.5 | Kilo | works | `gg` | 29 December 2026 |
 | Flint 1.1 | Kilo | works | `gg` | 29 December 2026 |
 | Qwen 3 30B | Free.ai | works | `gg` | 29 December 2026 |
