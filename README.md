@@ -25,8 +25,9 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 
 | Tool | Who does the work | Limit |
 |---|---|---|
-| Film from a topic, with pictures, moving camera, voice, captions & music | The device. Only the script & the pictures come from free services | None. The free painter makes one picture every 45 seconds. With an own free key of Hugging Face, a faster painter works first |
+| Film from a topic, with pictures, moving camera, voice, captions & music | The device. Only the script & the pictures come from free services | None. The free painter makes one picture every 45 seconds, & fewer when many people order at once. With an own free key of Agnes AI or Hugging Face, a faster painter works first. When the film is about knowledge, a second, thinking model checks every sentence before anything is painted or spoken |
 | AI video, song, sound effect, 3-D object, changing a photo | Public demos at Hugging Face: SANA-Video 2.5, LTX 2.5, MiniMax H3, ACE Music, Stable Audio 3, TRELLIS 2, FLUX.3 Klein, Qwen Image 2.1, Z-Image | The free graphics time of Hugging Face: about 2 minutes a day without an account, 5 with a free one |
+| AI video of 5, 8 or 12 seconds & large pictures, **only with the person's own free key of Agnes AI** | Agnes Video 2.5 Flash, Agnes Image 2.5 Flash | The price list of the maker says 0 for both. It names a limit for each minute & no number for the day. The offer can end |
 | Decide: compare, yes or no, rate, sort, find in a photo | The decision model Valen Decision 1.5. When it is silent, up to 5 text models vote | None known |
 | Forecast from your own numbers | The device (Chronos 2 small) | None |
 | Voice, listening & subtitles, cut-out, enlarging, living photo | The device (Supertonic 3, Whisper, IS-Net, Real-ESRGAN, Depth Anything V2) | None |
@@ -45,7 +46,7 @@ It works on GitHub's computers, about every 24 hours. GitHub starts a timetable 
 4. **It takes in new services.** It reads 7 public lists of free AI services. A new service without a key must answer right on 3 different days. Services without safety rules, doubtful resellers & services that are closed for web pages stay out.
 5. **Two free AI models read the help pages** & write names, limits & privacy notes with the instructions in [`prompt.txt`](source/robot/prompt.txt). Both must agree, & a program checks every value. An AI model never writes program code here.
 6. **It leaves out models that are only for trials.** Some free models carry a note such as "trial use only". They are off in the app & come back by themselves when the note goes. Everybody can switch the known ones on for a trial: Settings, Services.
-7. **It looks at the Studio.** Does every demo run, & does it still take the same orders? A demo with new rules goes off at once, a silent one on the second day. Both come back by themselves. The decision models get three real questions. The robot orders no video, because that uses up graphics time that everybody shares.
+7. **It looks at the Studio.** Does every demo run, & does it still take the same orders? A demo with new rules goes off at once, a silent one on the second day. Both come back by themselves. The decision models get three real questions. For Agnes AI it reads the public price list: when a price is not 0 any more, the app stops using that model. The robot orders no video, because that uses up graphics time that everybody shares.
 8. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
 
 When more than half of all services are silent at once, the fault is more likely on the robot's side, so it switches nothing off. A service can also lock out GitHub's computers & still answer a phone. So the app asks such a service itself once a day, & keeps it when it answers there. When the robot is silent for 36 hours, the app does the daily test on the device of the user.
@@ -101,7 +102,7 @@ A decision model gives every answer a probability, sorts a list or gives a mark:
 - Questions go directly from the device to the free service that answers. Some of these services store them.
 - The AI services do not learn the address of this page: all requests leave through a frame without an address. Only jsDelivr, which delivers Python when a program runs, can see it.
 - Descriptions & photos for AI videos, songs, 3-D objects & changed photos go to the public demo that makes them. Films, voices, forecasts, subtitles, cut-outs & enlarged pictures are made on the device, & their files never leave it.
-- An optional key of Hugging Face stays on the device & goes only to Hugging Face.
+- An optional key of Hugging Face or Agnes AI stays on the device & goes only to that company. With a key of Agnes AI, descriptions of videos & pictures go there, never photos. Agnes AI can use them to train its models.
 - An optional online copy of the chats is locked on the device (XChaCha20-Poly1305) before it goes to textdb.dev.
 
 The licences of the parts by other people are in [`pocket-ai/LICENSES.txt`](pocket-ai/LICENSES.txt).
