@@ -10,7 +10,7 @@ import { HOSTS, MODELS, get, pageGet, permission, allowed } from './engine.mjs';
 import { SOURCES, SKIP, candidates, probe, hostOf } from '../app/src/find.js';
 import { sums, exam, gap } from './exam.mjs'; import { write, writers, LIMITS } from './writer.mjs'; import { helpPage, readPage } from './pages.mjs';
 
-export const DAY = 864e5, NEED = 3, MAIN = '47 21 * * *';                       // 21:47 UTC = 3:17 am in India
+export const DAY = 864e5, NEED = 3, HOUR = 36e5;
 const MORE = [{ n: 'Free LLM API Tracker', u: 'https://freellmapi.link/data.json' }];
 /* the pages on which the known services write their limits */
 const PAGES = { kilo: ['https://kilo.ai/docs/gateway/models-and-providers', 'https://kilo.ai/docs/gateway/authentication', 'https://kilo.ai/docs/gateway/usage-and-billing'], ovh: ['https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities'], tensor: ['https://api.tensornet.app/'], flm: ['https://flm.stonech.at/docs.txt'] };
@@ -19,7 +19,15 @@ const UNSAFE = /uncensored|abliterat|unfiltered|unmoderated|nsfw|no.?refus|jailb
 const CLOSED = /(^|[^a-z])(gpt-?[4-9](?!.*oss)|chatgpt|o[1-5]-(mini|pro|preview)|claude|gemini-?\d|grok-?\d)/i;
 
 /* ---------- time ---------- */
-export const nextRun = t => { const d = new Date(t); let n = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 21, 47); while (n < t + 3 * 36e5) n += DAY; return n; };
+/* GitHub starts a timetable when it has a free place: in December 2026 often 5 to 13 hours late, & sometimes never. So the timetable asks for
+   12 starts a day, & the start nearest to 24 hours after the last check does the work. "Near" = half of the usual gap between two starts.
+   runs = GitHub's own list of the last starts. It also shows whether another start is at work right now */
+export const usualGap = runs => { const T = runs.filter(r => r.event === 'schedule').map(r => Date.parse(r.created_at)).filter(t => t > 0).sort((a, b) => a - b), M = T.filter((t, i) => !i || t - T[i - 1] > 45 * 6e4), G = M.slice(1).map((t, i) => t - M[i]).slice(-10).sort((a, b) => a - b); return G.length < 3 ? 6 * HOUR : Math.min(10 * HOUR, Math.max(HOUR, G[G.length >> 1])); };
+export const mayWork = ({ start = '', last = 0, runs = [], id = 0, t }) => {
+  if (!/^\d/.test(start)) return { yes: true, why: 'asked for' };                    // by hand, or the program changed
+  if (id && runs.some(r => r.id < id && r.status !== 'completed' && t - Date.parse(r.created_at) < 2 * HOUR)) return { yes: false, why: 'Another start is at work already.' };
+  const gap = usualGap(runs), rest = t - last; return { yes: rest >= DAY - gap / 2, gap, why: 'The last check was ' + (rest / HOUR).toFixed(1) + ' hours ago. GitHub starts the robot about every ' + (gap / HOUR).toFixed(1) + ' hours.' };
+};
 const dayOf = t => new Date(t + 198e5).toISOString().slice(0, 10);                // the day in India
 const nice = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
 /* names come from strangers: no tags, no links, no table marks, no invisible letters that turn the writing direction */
@@ -43,11 +51,10 @@ export const published = async (h, H) => {
 const rootOf = h => String(h).split('.').slice(/\.(co|com|net|org|ac|gov|ai|in)\.[a-z]{2}$/i.test(h) ? -3 : -2).join('.');
 const forAI = L => L && L.length ? L.map(m => ({ id: m.id, free: m.free })) : null, textOf = L => { if (!L) return 'none'; const s = L.slice().sort((a, b) => b.free - a.free), c = s.slice(0, 160); return c.map(m => m.id + (m.free ? ' | price 0' : '')).join('\n') + (s.length > c.length ? '\n(' + (s.length - c.length) + ' more, not marked as free)' : ''); };
 
-export const go = async ({ root, start = '', clock = Date.now, sleep = ms => new Promise(r => setTimeout(r, ms)), log = console.log, pause = [15e4, 42e4], most = 30 }) => {
+export const go = async ({ root, start = '', runs = [], id = 0, clock = Date.now, sleep = ms => new Promise(r => setTimeout(r, ms)), log = console.log, pause = [15e4, 42e4], most = 30 }) => {
   const P = f => path.join(root, f), read = (f, d) => { try { return JSON.parse(fs.readFileSync(P(f), 'utf8')); } catch (e) { return d; } }, began = clock(), today = dayOf(began);
   const list = Object.assign({ v: 1, n: 3, d: '', hosts: {}, models: [], off: [], msg: '', cfg: {} }, read('pocket-ai/list.json', {})), S = Object.assign({ v: 2, runs: 0, last: 0, models: {}, trial: {}, out: {}, seen: {}, pages: {}, news: [] }, read('source/robot/state.json', {}));
-  /* the two reserve starts of the day only work when the night run did not happen */
-  const rest = began - (S.last || 0); if (/^\d/.test(start) && rest < (start === MAIN ? 3 : 20) * 36e5) { log('The last check was ' + Math.round(rest / 6e4) + ' minutes ago. Nothing to do.'); return { skipped: true }; }
+  const may = mayWork({ start, last: S.start || S.last || 0, runs, id, t: began }); log(may.why); if (!may.yes) { log('Nothing to do.'); return { skipped: true }; }
   const news = (k, x) => { if (!S.news.some(o => o.x === x && o.d === today)) S.news.push({ d: today, k, x }); log('NEWS', k, x); };
   for (const [k, v] of Object.entries(list.hosts)) HOSTS[k] = Object.assign({}, HOSTS[k], v); for (const x of list.models) { const m = MODELS.find(y => y.id === x.id); if (m) Object.assign(m, x); else if (HOSTS[x.h]) MODELS.push(Object.assign({ size: '', tk: 0, g: 'mix', d: '' }, x)); }
   const all = MODELS.filter(m => HOSTS[m.h]), res = {}, full = m => m.n + (m.size ? ' ' + m.size : '');
@@ -113,11 +120,11 @@ export const go = async ({ root, start = '', clock = Date.now, sleep = ms => new
   for (const id of Object.keys(S.models)) if (!all.some(m => m.id === id)) delete S.models[id]; for (const [k, x] of Object.entries(S.seen)) if (x.next < dayOf(began - 60 * DAY)) delete S.seen[k]; for (const [k, x] of Object.entries(S.out)) if (x.next < dayOf(began - 60 * DAY)) delete S.out[k];
 
   /* 6. write everything */
-  const end = clock(), next = nextRun(end); S.runs++; S.last = end; S.news = S.news.slice(-120); if (trouble) S.trouble = today; else delete S.trouble;
+  const end = clock(), next = began + DAY, late = /^\d/.test(start) && S.next ? Math.round((began - S.next) / 6e4) : undefined; S.runs++; S.start = began; S.last = end; S.next = next; S.news = S.news.slice(-120); if (trouble) S.trouble = today; else delete S.trouble;
   const by = s => all.filter(m => !off.has(m.id) && res[m.id].s === s).length, sum = { all: all.length, ok: by('ok') + by('half'), limit: by('limit'), bad: by('bad'), off: off.size };
   list.off = [...off].sort(); list.robot = 1; list.n = S.n = Math.max(list.n || 0, S.n || 0) + 1; list.d = nice(end); list.run = { t: end, next, ok: sum.ok, all: sum.all - sum.off };
   const rows = all.map(m => { const s = S.models[m.id], o = { id: m.id, n: full(m), by: m.by, h: m.h, m: m.m, s: off.has(m.id) ? 'off' : s.s, why: s.why, ms: s.ms || 0, t: s.t, last: s.last || 0, days: s.days, since: s.since, next }; if (m.q != null) o.q = [m.q, m.qn, m.s]; if (m.see) o.see = 1; if (m.auto) o.auto = 1; if (s.bad.length) o.bad = s.bad.length; return o; });
-  const status = { v: 1, run: S.runs, began, t: end, next, reserve: [next + 45e5 * 3.6, next + 396e5].map(Math.round), every: DAY, trouble: trouble || undefined, sum, lists: found.map(f => f.src), hosts: Object.fromEntries([...new Set(all.map(m => m.h))].map(h => { const H = HOSTS[h]; return [h, { n: H.n, u: H.g ? H.u : H.u, lim: H.lim, max: H.max, out: H.out, log: H.log, demo: H.g ? 1 : undefined, auto: H.auto, since: H.since }]; })), models: rows,
+  const status = { v: 1, run: S.runs, began, t: end, next, every: DAY, late, trouble: trouble || undefined, sum, lists: found.map(f => f.src), hosts: Object.fromEntries([...new Set(all.map(m => m.h))].map(h => { const H = HOSTS[h]; return [h, { n: H.n, u: H.g ? H.u : H.u, lim: H.lim, max: H.max, out: H.out, log: H.log, demo: H.g ? 1 : undefined, auto: H.auto, since: H.since }]; })), models: rows,
     trial: Object.entries(S.trial).map(([h, t]) => ({ n: t.n, h, m: t.models.map(m => m.n), days: t.days.length, need: NEED, t: t.t || 0, next, log: t.privacy || '' })), out: Object.entries(S.out).map(([h, x]) => ({ n: x.n, h, why: x.why, d: x.d, next: x.next })).sort((a, b) => a.next < b.next ? -1 : 1).slice(0, 60), seen: Object.entries(S.seen).filter(([, x]) => x.next > today).map(([k, x]) => ({ m: k.split('|').slice(1).join('|'), h: k.split('|')[0], why: x.why, next: x.next })).slice(0, 40), news: S.news.slice(-40).reverse() };
   const save = (f, t) => { const p = P(f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p + '.new', t); fs.renameSync(p + '.new', p); };
   save('pocket-ai/list.json', JSON.stringify(list) + '\n'); save('pocket-ai/status.json', JSON.stringify(status) + '\n'); save('source/robot/state.json', JSON.stringify(S, null, 1) + '\n'); save('source/robot/report.md', report(status, S, nice));
@@ -125,4 +132,4 @@ export const go = async ({ root, start = '', clock = Date.now, sleep = ms => new
 };
 
 const WORD = { ok: 'works', half: 'works, but the harder sum was wrong', limit: 'limit reached', bad: 'no answer', off: 'switched off' };
-const report = (T, S, nice) => '# Pocket AI: daily check of ' + nice(T.t) + '\n\n' + T.sum.ok + ' of ' + (T.sum.all - T.sum.off) + ' models answer. Next check: ' + new Date(T.next).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' (India).\n\n| Model | Service | Today | Last 30 days | Next recheck |\n|---|---|---|---|---|\n' + T.models.map(m => '| ' + m.n + ' | ' + T.hosts[m.h].n + ' | ' + WORD[m.s] + (m.why && !/^(ok|half|limit)$/.test(m.s) ? ' (' + m.why + ')' : '') + ' | `' + m.days + '` | ' + nice(m.next) + ' |').join('\n') + '\n\nLast 30 days: g right, h the harder sum was wrong, l limit reached, b no answer, x fault of the robot.\n\n## New services on trial\n\n' + (T.trial.map(t => '- ' + t.n + ' (' + t.h + '): ' + t.days + ' of ' + t.need + ' days').join('\n') || 'None now.') + '\n\n## What changed\n\n' + (T.news.map(n => '- ' + nice(Date.parse(n.d + 'T06:00:00Z')) + ': ' + n.x).join('\n') || 'Nothing yet.') + '\n\n## Left out\n\n| Service | Address | Why | Next recheck |\n|---|---|---|---|\n' + T.out.map(x => '| ' + x.n.replace(/\|/g, ' ') + ' | ' + x.h + ' | ' + x.why + ' | ' + nice(Date.parse(x.next + 'T06:00:00Z')) + ' |').join('\n') + '\n';
+const report = (T, S, nice) => '# Pocket AI: daily check of ' + nice(T.t) + '\n\n' + T.sum.ok + ' of ' + (T.sum.all - T.sum.off) + ' models answer. Next check: about ' + new Date(T.next).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' (India).\n\n| Model | Service | Today | Last 30 days | Next recheck |\n|---|---|---|---|---|\n' + T.models.map(m => '| ' + m.n + ' | ' + T.hosts[m.h].n + ' | ' + WORD[m.s] + (m.why && !/^(ok|half|limit)$/.test(m.s) ? ' (' + m.why + ')' : '') + ' | `' + m.days + '` | ' + nice(m.next) + ' |').join('\n') + '\n\nLast 30 days: g right, h the harder sum was wrong, l limit reached, b no answer, x fault of the robot.\n\n## New services on trial\n\n' + (T.trial.map(t => '- ' + t.n + ' (' + t.h + '): ' + t.days + ' of ' + t.need + ' days').join('\n') || 'None now.') + '\n\n## What changed\n\n' + (T.news.map(n => '- ' + nice(Date.parse(n.d + 'T06:00:00Z')) + ': ' + n.x).join('\n') || 'Nothing yet.') + '\n\n## Left out\n\n| Service | Address | Why | Next recheck |\n|---|---|---|---|\n' + T.out.map(x => '| ' + x.n.replace(/\|/g, ' ') + ' | ' + x.h + ' | ' + x.why + ' | ' + nice(Date.parse(x.next + 'T06:00:00Z')) + ' |').join('\n') + '\n';

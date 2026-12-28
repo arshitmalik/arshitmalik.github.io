@@ -4,9 +4,20 @@
 name: Pocket AI daily check
 on:
   schedule:
-    - cron: '47 21 * * *'   # 3:17 am in India: the daily check
-    - cron: '17 2 * * *'    # 7:47 am: works only when GitHub skipped the night
-    - cron: '47 8 * * *'    # 2:17 pm: the last reserve of the day
+    # one check every 24 hours. But GitHub starts a timetable when it has a free place, often hours late, & sometimes never.
+    # So these are 12 starts a day: the one nearest to 24 hours after the last check does the work, all others end after some seconds
+    - cron: '47 1 * * *'
+    - cron: '47 3 * * *'
+    - cron: '47 5 * * *'
+    - cron: '47 7 * * *'
+    - cron: '47 9 * * *'
+    - cron: '47 11 * * *'
+    - cron: '47 13 * * *'
+    - cron: '47 15 * * *'
+    - cron: '47 17 * * *'
+    - cron: '47 19 * * *'
+    - cron: '47 21 * * *'
+    - cron: '47 23 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,8 +25,7 @@ on:
 permissions:
   contents: write
   pages: write
-concurrency:
-  group: pocket-ai-robot
+  actions: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -31,8 +41,10 @@ jobs:
           for i in 1 2 3; do git clone --quiet --depth 20 "https://github.com/${GITHUB_REPOSITORY}.git" project && break; rm -rf project; sleep 30; done
           cd project || { echo "::warning::The project could not be read. The next start tries again."; exit 0; }
           node --version
+          # GitHub's list of the last starts: the robot needs it to choose the right one
+          curl -sS -m 30 --retry 2 -o /tmp/runs.json -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/pocket-ai-robot.yml/runs?per_page=60" || true
           # the program gets no key of the project
-          env -u TOKEN START="$START" timeout 5400 node source/robot/robot.mjs || echo "::warning::The robot stopped early. The old list stays, & the next start tries again."
+          env -u TOKEN START="$START" RUNS=/tmp/runs.json timeout 5400 node source/robot/robot.mjs || echo "::warning::The robot stopped early. The old list stays, & the next start tries again."
           git config user.name "Pocket AI robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in pocket-ai/list.json pocket-ai/status.json source/robot/state.json source/robot/report.md; do if [ -f "$f" ]; then git add "$f"; fi; done

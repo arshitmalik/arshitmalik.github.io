@@ -11,7 +11,7 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 | Folder | What it is |
 |---|---|
 | `pocket-ai/` | The finished app: one page, its icons & a PDF reader |
-| `pocket-ai/list.json` | The live list. The robot writes it every 24 hours, & the app reads it at every start |
+| `pocket-ai/list.json` | The live list. The robot writes it about every 24 hours, & the app reads it at every start |
 | `pocket-ai/status.json` | The result of the last daily check: every model with its call address, limit, last check & next recheck. Free to use for other programs |
 | `pocket-ai/check.html` | The page that shows this result |
 | `pocket-ai/api.html` | The guide for **Pocket AI API**, with a test field |
@@ -23,7 +23,7 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 
 ## The robot: it needs nobody
 
-It starts every night at 21:47 UTC (3:17 am in India) on GitHub's computers. Two reserve starts on the same day do the work when GitHub skipped the night. Each check does this:
+It works on GitHub's computers, about every 24 hours. GitHub starts a timetable when it has a free place, often hours late. So the robot asks for 12 starts a day: the start nearest to 24 hours after the last check does the work, & the others end after some seconds. Each check does this:
 
 1. **It tests every model** with two small sums, exactly as the app would ask it. A model that is busy gets three rounds.
 2. **It repairs the list.** A model without a right answer on 3 different days goes off. It is tested again every day & comes back by itself.
