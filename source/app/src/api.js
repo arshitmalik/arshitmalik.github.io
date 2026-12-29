@@ -11,6 +11,7 @@ import { hook } from './door.js';
 import { VERSION, clamp, sleep } from './core.js';
 import { plain } from './plain.js';
 import { weigh } from './studio/decide.js';
+import { whole } from './studio/text.js';
 
 const SITE = '@@SITE@@', T = () => Date.now(), one = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 const oops = (code, text) => Object.assign(new Error(text), { api: code });
@@ -88,7 +89,7 @@ const isSchema = s => s && typeof s === 'object' && !Array.isArray(s) && (s.prop
 const lacks = (d, s) => { if (d === undefined) return 'no JSON in the answer'; if (!s) return ''; if (isSchema(s)) { const need = s.required || (s.properties ? Object.keys(s.properties) : []); if (s.type === 'array') return Array.isArray(d) ? '' : 'not a list'; if (s.type === 'object' || s.properties) { if (!d || typeof d !== 'object' || Array.isArray(d)) return 'not an object'; const m = need.filter(k => !(k in d)); return m.length ? 'missing: ' + m.join(', ') : ''; } return ''; } if (Array.isArray(s)) return Array.isArray(d) ? '' : 'not a list'; if (typeof s === 'object') { if (!d || typeof d !== 'object' || Array.isArray(d)) return 'not an object'; const m = Object.keys(s).filter(k => !(k in d)); return m.length ? 'missing: ' + m.join(', ') : ''; } return ''; };
 
 /* ---------- decisions: a model that writes nothing & gives every allowed answer a probability ---------- */
-const pct = v => Math.round(v * 1000) / 10, best = p => p.indexOf(Math.max(...p));
+const pct = v => Math.round(v * 1000) / 10, tenths = p => whole(p, 1000).map(v => v / 10), best = p => p.indexOf(Math.max(...p));
 const decision = async (q, ask, opts, ctx, sig, notes) => {
   const scale = q.scale == null || q.scale === '' || no(q.scale) ? /^(rate|score)$/.test(clear(q.task || '')) ? ['very low', 'very high'] : null : yes(q.scale) ? ['very low', 'very high'] : (Array.isArray(q.scale) || /^\s*\[/.test(q.scale) ? list(q.scale) : names(q.scale)).map(String), items = q.items == null || q.items === '' ? null : (typeof q.items === 'string' && !/^\s*\[/.test(q.items) ? q.items.split(/\r?\n/) : list(q.items)).map(x => (typeof x === 'string' ? x : JSON.stringify(x)).trim()).filter(Boolean).slice(0, 40), O = opts.length ? opts.slice(0, 26) : ['yes', 'no'];
   if (scale && scale.length < 2) throw oops('choice', '"scale" needs two texts: what 0 means & what 10 means.'); if (items && !items.length) throw oops('empty', '"items" is empty.'); if (O.length < 2) throw oops('choice', 'A decision needs at least two "choices".'); if (opts.length > 26) notes.push('Only the first 26 choices were used.');
@@ -97,13 +98,13 @@ const decision = async (q, ask, opts, ctx, sig, notes) => {
   try {
     const r = await weigh(W); if (scale) { const s = Math.round(r.score * 10) / 10; return done({ text: String(s), score: s }, r.by, 'Valen'); }
     if (items) { const A = r.items.map(x => { const k = best(x.p); return { item: x.item, choice: O[k], choice_number: k + 1, probability: pct(x.p[k]) }; }); return done({ text: A.map(a => a.item + ': ' + a.choice).join('\n'), answers: A, groups: group(A), count: A.length }, r.by, 'Valen'); }
-    const k = best(r.p); return done({ text: O[k], choice: O[k], choice_number: k + 1, probability: pct(r.p[k]), probabilities: Object.fromEntries(O.map((c, i) => [c, pct(r.p[i])])) }, r.by, 'Valen');
+    const k = best(r.p), T = tenths(r.p); return done({ text: O[k], choice: O[k], choice_number: k + 1, probability: T[k], probabilities: Object.fromEntries(O.map((c, i) => [c, T[i]])) }, r.by, 'Valen');
   } catch (e) { if (sig.aborted) throw Object.assign(new Error('stop'), { code: 'stop' }); }
   /* the reserve: text models vote or fill in a form */
   notes.push('The decision model did not answer, so text models decided.'); const base = Object.assign({}, q, { decide: null, items: null, scale: null, task: null, choices: null, json: null, schema: null, tools: null, memory: null, image: q.pics, page: null, search: null, context: ctx || null, prompt: ask });
   if (scale) { const r = await work(Object.assign(base, { json: { score: 'number from 0 to 10' }, prompt: ask + '\n\nGive a mark from 0 to 10. 0 means: ' + scale[0] + '. 10 means: ' + scale[1] + '.' }), sig, notes), s = Math.max(0, Math.min(10, +r.data.score || 0)); return Object.assign(r, { text: String(s), markdown: String(s), score: s, data: undefined }); }
   if (items) { const r = await work(Object.assign(base, { json: { answers: [{ number: 'the number of the thing', choice: 'one of the allowed answers, copied exactly' }] }, prompt: ask + '\n\nChoose for each of these things exactly one of the answers ' + JSON.stringify(O) + ':\n' + items.map((x, i) => (i + 1) + '. ' + x).join('\n') }), sig, notes), A = []; for (const x of list((r.data || {}).answers)) { const k = pickOne(x && x.choice, O), i = +(x && x.number) - 1; if (k >= 0 && items[i] != null && !A.some(a => a.n === i)) A.push({ n: i, item: items[i], choice: O[k], choice_number: k + 1 }); } if (A.length < items.length) notes.push((items.length - A.length) + ' of ' + items.length + ' things got no answer.'); A.sort((a, b) => a.n - b.n).forEach(a => delete a.n); const t = A.map(a => a.item + ': ' + a.choice).join('\n'); return Object.assign(r, { text: t, markdown: t, answers: A, groups: group(A), count: A.length, data: undefined }); }
-  const r = await work(Object.assign(base, { choices: O, team: true }), sig, notes), V = r.votes || [{ choice: r.choice }], P = O.map(c => V.filter(v => v.choice === c).length / V.length); return Object.assign(r, { probability: pct(P[r.choice_number - 1]), probabilities: Object.fromEntries(O.map((c, i) => [c, pct(P[i])])) });
+  const r = await work(Object.assign(base, { choices: O, team: true }), sig, notes), V = r.votes || [{ choice: r.choice }], P = tenths(O.map(c => V.filter(v => v.choice === c).length / V.length)); return Object.assign(r, { probability: P[r.choice_number - 1], probabilities: Object.fromEntries(O.map((c, i) => [c, P[i]])) });
 };
 
 /* ---------- one of several allowed answers, & tools that the calling shortcut runs itself ---------- */
