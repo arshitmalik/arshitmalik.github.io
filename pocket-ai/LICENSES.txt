@@ -413,5 +413,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Supertonic 3 (voices): OpenRAIL-M. This licence has rules of use, for example: no deceiving, no harming, no copying of real people. https://huggingface.co/open-world-group/Supertonic-3-ONNX
 Whisper base & small by OpenAI (listening): Apache License 2.0. https://huggingface.co/onnx-community/whisper-base , https://huggingface.co/onnx-community/whisper-small
 IS-Net (cutting out): MIT License. https://huggingface.co/xrds/isnet-general-onnx-int8
+SlimSAM (touch to select, for repairing a cut): Apache License 2.0. https://huggingface.co/Xenova/slimsam-77-uniform
 Depth Anything V2 small (near & far): Apache License 2.0. https://huggingface.co/onnx-community/depth-anything-v2-small
 Chronos 2 small by Amazon (forecasts): Apache License 2.0. https://huggingface.co/OpenSTEF/chronos-2-small-onnx

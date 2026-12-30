@@ -45,7 +45,7 @@ const EVERY = [
   { id: 'flm',    n: 'flm', by: 'community', h: 'flm', m: 'auto', size: '', tk: 0, g: 'mix', d: 'Community service. It chooses the model', q: 19, qn: 20, s: 6.8 }
 ];
 /* "Trial use only - do not submit personal or confidential data" stands at the models of NVIDIA in Kilo's list, & "not suitable for production" at Kilo's own mix.
-   OpenRouter's mix can choose one of them too. So this public app leaves them out. For a trial, everybody can switch them on for himself */
+   OpenRouter's mix can choose one of them too. So they stand in the list with the tag "Trial": everybody can pick one & try it, but Auto never uses them by itself */
 export const TRIAL = EVERY.filter(m => m.trial), MODELS = EVERY.filter(m => !m.trial), TRY = /trial use only|for trials? only|trial purposes|not (suitable|intended|meant|recommended|allowed) for production|(do not|don.t|never) use (it |this )?(for|in) production|evaluation (use |purposes )?only/i;
 export const trials = on => { for (const t of TRIAL) { const i = MODELS.indexOf(t); if (on && i < 0) MODELS.splice(Math.max(0, MODELS.findIndex(m => m.g === t.g)), 0, t); else if (!on && i >= 0) MODELS.splice(i, 1); } };
 /* AI Horde: which volunteer models are sensible for everybody. Role-play & "uncensored" versions stay out. */

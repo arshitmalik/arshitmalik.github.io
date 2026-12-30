@@ -30,7 +30,7 @@ A free AI chat app as a web page: no account, no key, no advertising, no trackin
 | AI video of 5, 8 or 12 seconds & large pictures, **only with the person's own free key of Agnes AI** | Agnes Video 2.5 Flash, Agnes Image 2.5 Flash | The price list of the maker says 0 for both. It names a limit for each minute & no number for the day. The offer can end |
 | Decide: compare, yes or no, rate, sort, find in a photo | The decision model Valen Decision 1.5. When it is silent, up to 5 text models vote | None known |
 | Forecast from your own numbers | The device (Chronos 2 small) | None |
-| Voice, listening & subtitles, cut-out, enlarging, living photo | The device (Supertonic 3, Whisper, IS-Net, Real-ESRGAN, Depth Anything V2) | None |
+| Voice, listening & subtitles, cut-out with a repair by touch, enlarging, living photo | The device (Supertonic 3, Whisper, IS-Net, SlimSAM, Real-ESRGAN, Depth Anything V2) | None |
 
 A model for the device is loaded only after a tap on a button that names its size (5 to 252 MB). Then it works without internet. The program is in [`source/app/src/studio/`](source/app/src/studio/). All demos & models are plain data in `kinds.js` there, so the live list can switch a broken one off or repair it.
 
@@ -45,7 +45,7 @@ It works on GitHub's computers, about every 24 hours. GitHub starts a timetable 
 3. **It takes in new free models** of the known services, after two sums & 20 hard school questions.
 4. **It takes in new services.** It reads 7 public lists of free AI services. A new service without a key must answer right on 3 different days. Services without safety rules, doubtful resellers & services that are closed for web pages stay out.
 5. **Two free AI models read the help pages** & write names, limits & privacy notes with the instructions in [`prompt.txt`](source/robot/prompt.txt). Both must agree, & a program checks every value. An AI model never writes program code here.
-6. **It leaves out models that are only for trials.** Some free models carry a note such as "trial use only". They are off in the app & come back by themselves when the note goes. Everybody can switch the known ones on for a trial: Settings, Services.
+6. **It marks models that are only for trials.** The owners of some free models write "trial use only". The robot tests the known ones too. In the app they stand at the end of the model list with the tag "Trial": everybody can pick one & try it, but Auto never uses them by itself. A switch in Settings, Services lets Auto use them, for a trial of one's own.
 7. **It looks at the Studio.** Does every demo run, & does it still take the same orders? A demo with new rules goes off at once, a silent one on the second day. Both come back by themselves. The decision models get three real questions. For Agnes AI it reads the public price list: when a price is not 0 any more, the app stops using that model. The robot orders no video, because that uses up graphics time that everybody shares.
 8. **It writes** `list.json`, `status.json`, its memory & its report. Then the web page is built again.
 
@@ -57,6 +57,10 @@ When more than half of all services are silent at once, the fault is more likely
 2. **The list.** At every start it reads `list.json`.
 3. **The services.** At every start it asks Kilo, AI Horde & Pollinations which free models they offer now. New ones appear by themselves.
 4. **New companies** come last in Auto. A switch in Settings, Services keeps them out.
+
+## Who pays for this?
+
+Nobody gets a bill. The app has no server & no hidden key: the device of each person asks free public services directly, up to their daily limits. Most limits count for each internet connection. AI videos, songs & 3-D objects are made by public demos on the graphics cards of Hugging Face, which gives everybody about 2 minutes a day without an account. Films, voices & cut-outs run on the person's own device. The pages & the robot run on GitHub, on its free plan for public projects.
 
 ## The button "Bribe the robot"
 
