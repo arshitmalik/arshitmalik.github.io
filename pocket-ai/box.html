@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Preview</title>
 <script>
-/* An empty, locked room: the app shows a web page or runs a small program from an answer here. The frame has no access to the app & its chats. */
-addEventListener('message', function on(e) { if (e.source !== parent || self === top || !e.data || typeof e.data.box !== 'string') return; removeEventListener('message', on); document.open(); document.write(e.data.box); document.close(); });
+/* An empty, locked room: the app shows a web page or runs a small program from an answer here. The frame has no access to the app & its chats.
+   Another website could put this page into a frame of its own, without the lock: then the page has an origin, & it stays empty. */
+addEventListener('message', function on(e) { if (e.source !== parent || self === top || self.origin !== 'null' || !e.data || typeof e.data.box !== 'string') return; removeEventListener('message', on); document.open(); document.write(e.data.box); document.close(); });
 </script>
