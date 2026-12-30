@@ -1,17 +1,17 @@
 # Pocket AI: daily check of 30 December 2026
 
-14 of 17 models answer. Next check: about 31 December at 0:43 (India).
+16 of 17 models answer. Next check: about 31 December at 23:01 (India).
 
 | Model | Service | Today | Last 30 days | Next recheck |
 |---|---|---|---|---|
 | INTELLECT-4 284B | Kilo | limit reached | `llll` | 31 December 2026 |
-| Particle 1 | Kilo | limit reached | `lgll` | 31 December 2026 |
+| Particle 1 | Kilo | works | `lglg` | 31 December 2026 |
 | Step 3.7 Flash | StepFun demo | works | `gggg` | 31 December 2026 |
 | Glyph Cluster | Kilo | works | `gggg` | 31 December 2026 |
 | Beam 1.0 | Kilo | works | `gggg` | 31 December 2026 |
 | Qwen 3.8 27B | OVHcloud | works | `gggg` | 31 December 2026 |
-| Gemma 4 26B | Kilo | works, but the harder sum was wrong | `ghhh` | 31 December 2026 |
-| Solar Mini 4.5 | Kilo | limit reached | `ggbl` | 31 December 2026 |
+| Gemma 4 26B | Kilo | works | `ghhg` | 31 December 2026 |
+| Solar Mini 4.5 | Kilo | works | `ggbg` | 31 December 2026 |
 | Flint 1.1 | Kilo | works | `gggg` | 31 December 2026 |
 | Qwen 3 30B | Free.ai | works | `gggg` | 31 December 2026 |
 | GLM-4 Flash | JarvisClaw | works | `gggg` | 31 December 2026 |
@@ -21,6 +21,12 @@
 | LFM3 1.7B | Kilo | works | `gggg` | 31 December 2026 |
 | Nemotron 3.5 Lightning 30B | Pollinations | works, but the harder sum was wrong | `hhhh` | 31 December 2026 |
 | flm | flm | works, but the harder sum was wrong | `hhhh` | 31 December 2026 |
+| Nemotron 3.5 Super 120B (for trials) | Kilo | works | `g` | 31 December 2026 |
+| Nemotron 3 Ultra 550B (for trials) | Kilo | switched off (not free now) | `b` | 31 December 2026 |
+| Nemotron 3.5 Lightning 30B (for trials) | Kilo | works | `g` | 31 December 2026 |
+| Nemotron 3 Nano Omni 30B (for trials) | Kilo | works | `g` | 31 December 2026 |
+| Kilo Auto Free (for trials) | Kilo | works | `g` | 31 December 2026 |
+| OpenRouter Free (for trials) | Kilo | works | `g` | 31 December 2026 |
 
 ## Studio
 
@@ -45,6 +51,7 @@
 | Whisper base | phone | works | `ggg` |
 | Whisper small | phone | works | `ggg` |
 | IS-Net | phone | works | `ggg` |
+| SlimSAM | phone | works | `g` |
 | Depth Anything V2 small | phone | works | `ggg` |
 | Chronos 2 small | phone | works | `ggg` |
 
@@ -56,6 +63,8 @@ None now.
 
 ## What changed
 
+- 30 December 2026: Nemotron 3 Ultra 550B is not free at Kilo now, so it is off. It comes back by itself.
+- 30 December 2026: 6 models for trials are in the list again (Nemotron 3.5 Super, Nemotron 3 Ultra, Nemotron 3.5 Lightning, Nemotron 3 Nano Omni, Kilo Auto Free, OpenRouter Free). They have the tag "Trial": everybody can pick one & try it, but Auto never uses them by itself.
 - 28 December 2026: 6 models may be used only for trials (Nemotron 3.5 Super, Nemotron 3 Ultra, Nemotron 3.5 Lightning, Nemotron 3 Nano Omni, Kilo Auto Free, OpenRouter Free), so they left the list. In the app everybody can switch them on for a trial.
 
 ## Left out
@@ -72,6 +81,7 @@ None now.
 | MegaNova | api.meganova.ai | needs a key | 3 January 2027 |
 | AetherComputee | api.aethercomputee.com | closed for web pages | 3 January 2027 |
 | DropRouter | droprouter.com | needs a key | 4 January 2027 |
+| MakersMCP | mcp.makersmcp.com | error 404 | 6 January 2027 |
 | BlockRun | blockrun.ai | marked as a doubtful reseller | 26 January 2027 |
 | Vireonix | vireonix.ai | marked as a doubtful reseller | 26 January 2027 |
 | APIsFreeLLM | api.apisfreellm.com | without safety rules | 26 January 2027 |
