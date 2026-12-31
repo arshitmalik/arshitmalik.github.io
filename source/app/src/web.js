@@ -5,7 +5,7 @@ export const BUILD = '@@BUILD@@';
 export const HOME = WEB && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
 /* The part behind # never goes to a server. The shortcut puts there: w window, k secret, z old chats, f facts, in text, img photo, ask question, home guide */
 export const got = {}; if (WEB) { for (const x of location.hash.slice(1).split('&')) { const i = x.indexOf('='); if (i > 0) { let v = x.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) {} got[x.slice(0, i)] = v; } } const h = /[?&]h=([0-9a-f]{32})\b/.exec(location.search); if (h) got.h = h[1]; const g = /[?&]go=([a-z0-9]{2,12})\b/.exec(location.search); if (g) got.go = g[1]; if (location.hash || location.search) try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
-if (__TEST__) try { for (const k of ['test', 'key']) { if (got[k]) sessionStorage.setItem('t.' + k, got[k]); else if (sessionStorage.getItem('t.' + k)) got[k] = sessionStorage.getItem('t.' + k); } } catch (e) {}
+if (__TEST__) try { for (const k of ['test', 'key', 'live']) { if (got[k]) sessionStorage.setItem('t.' + k, got[k]); else if (sessionStorage.getItem('t.' + k)) got[k] = sessionStorage.getItem('t.' + k); } } catch (e) {}
 const LOCKBOX = 'pocketai.lock'; export const keepLock = k => { try { k ? localStorage.setItem(LOCKBOX, k) : localStorage.removeItem(LOCKBOX); } catch (e) {} }; export const oldLock = () => { try { return localStorage.getItem(LOCKBOX) || ''; } catch (e) { return ''; } };
 export const address = (h, k) => { try { history.replaceState(history.state, '', location.pathname + (h ? '?h=' + h : '') + (k ? '#k=' + k : '')); return true; } catch (e) { return false; } };
 

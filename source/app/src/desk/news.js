@@ -1,5 +1,6 @@
 /* What is new, in plain words. The newest version stands first. */
 export const NEWS = [
+  { v: '1.9.1', d: '31 December 2026', l: [['team', 'People here', 'Small robots look out of the pocket, one for each person of the last 10 minutes. No name & no number of your device is sent. You can switch it off in the settings.'], ['kit', 'More tools', 'Invoice, CV, calendar, time zones, video to MP3, trim a video, scan a QR code & others.', 'kit']] },
   { v: '1.9.0', d: '31 December 2026', l: [
     ['kit', 'Tools', 'Calculators, photos, PDF, dates, units, text & more. They work on your device.', 'kit'], ['spark', 'A robot waits with you', 'It searches, reads, paints & dances while your answer is made. Tap it.'], ['pulse', 'Quick on small phones', 'The app starts sooner, & weak phones get still pictures instead of moving glass. You can choose it under Look.'],
     ['talk', 'Talk', 'Speak with Pocket AI like on the phone. It listens, answers with a voice & listens again.', 'talk'], ['globe', 'Interpreter', 'Two people, two languages, one phone between them.', 'meet'], ['cast', 'Podcast', 'Two voices talk about your topic, file or web page.', 'cast'], ['slides', 'Slides', 'A topic or a file becomes a real PowerPoint file.', 'slides'],

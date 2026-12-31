@@ -27,10 +27,11 @@ let ask1 = null; export const canInstall = () => !!ask1; addEventListener('befor
 export const install = async () => { const a = ask1; if (!a) return false; ask1 = null; try { await a.prompt(); const r = await a.userChoice; S().seen.inst = now(); K.save(); K.bars(); return r && r.outcome === 'accepted'; } catch (e) { return false; } };
 
 /* gives the bar that is due, or null. The most important one first */
+/* a small repair (1.9.1) is no news for somebody who saw 1.9 */ const big = v => String(v || '').split('.').slice(0, 2).join('.');
 export const bar = () => {
   const s = S().seen, n = S().chats.filter(c => !c.tmp).length, make = (t, b, on, off) => h('div.bar', h('p', t), h('button.btn.main', { type: 'button', onclick: on }, b), K.btn('x', 'Not now', off)), later = (k, v = now()) => () => { s[k] = v; K.save(); K.bars(); };
   if (guest() && !(s.guest > now() - 864e5)) return make('You are inside another app. Chats can get lost here.', 'Open in ' + (K.IOS ? 'Safari' : 'the browser'), outside, later('guest'));
-  if (n > 1 && s.news !== VERSION && s.hello && s.hello < now() - 36e5) return make('New in version ' + VERSION.replace(/\.0$/, '') + ': a robot, small tools, talk, podcasts, slides & more.', 'Look', () => { s.news = VERSION; K.save(); K.bars(); news(); }, later('news', VERSION));
+  if (n > 1 && big(s.news) !== big(VERSION) && s.hello && s.hello < now() - 36e5) return make('New in version ' + VERSION.replace(/\.0$/, '') + ': a robot, small tools, talk, podcasts, slides & more.', 'Look', () => { s.news = VERSION; K.save(); K.bars(); news(); }, later('news', VERSION));
   if (ask1 && n > 2 && !(s.inst > now() - 14 * 864e5)) return make('Put Pocket AI on your ' + (AND ? 'Home Screen' : 'computer') + ': own icon, own window, starts at once.', 'Install', install, later('inst')); return null;
 };
 export const news = async () => { try { (await K.lib('desk')).newsSheet(); } catch (e) { K.toast('The page could not be loaded. Check the internet'); } };

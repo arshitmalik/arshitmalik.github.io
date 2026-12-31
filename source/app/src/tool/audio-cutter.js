@@ -1,0 +1,43 @@
+/* Cuts sound: keep a part or take a part out, with the curve of the sound to see, soft start & end, MP3, WAV or M4A. All on the device */
+import { rename, clock } from './_P_file.js';
+import { CSS as UI, progress, once, nice, tell } from './_P_ui.js';
+import { CSS as MC, VID, AUD, probe, peaks, cutSound, gainAt, trimBar, trimFields, demoSound, wavOf } from './_P_media.js';
+
+/* the parts that stay. keep: only a to b. Else a to b is taken out & the rest is joined */
+export const partsOf = (dur, a, b, keep) => keep ? [[a, b]] : [[0, a], [b, dur]].filter(p => p[1] - p[0] > 0.02);
+export const lenOf = P => P.reduce((s, p) => s + p[1] - p[0], 0);
+export const tests = [[() => partsOf(60, 10, 25, true), [[10, 25]]], [() => partsOf(60, 10, 25, false), [[0, 10], [25, 60]]], [() => partsOf(60, 0, 25, false), [[25, 60]]], [() => lenOf(partsOf(60, 10, 25, false)), 45], [() => gainAt(1, 10, 2, 2), 0.5], [() => gainAt(9.5, 10, 2, 2), 0.25], [() => gainAt(5, 10, 0, 0, 0.8), 0.8], [() => wavOf([new Float32Array([0, 1, -1])], 8000).length, 50], [() => [...wavOf([new Float32Array([0, 1, -1])], 8000).slice(44)], [0, 0, 255, 127, 0, 128]]];
+
+export default {
+  slug: 'audio-cutter', name: 'Audio cutter', group: 'media', top: 8, icon: '<path d="M3 12h1.500M6.500 8.500v7M9.500 5.500v13M12.500 9v6M15.500 7v10M18.500 10v4M21 12h-.500"/>',
+  title: 'Audio cutter: cut MP3 & songs, make ringtones',
+  desc: 'Cut a part out of an MP3, WAV or M4A file or the sound of a video. See the sound curve, add a soft start & end. Free. The file stays on your device.',
+  lead: 'Cut songs & recordings to the part that you want.',
+  words: 'audio cutter mp3 cutter cut song trim audio ringtone maker song cutter gana kaatna cut music fade in fade out mp3 trimmer',
+  near: ['audio-joiner', 'audio-converter', 'video-to-mp3', 'voice-recorder'],
+  how: ['Choose a sound file. A video works too: its sound is used.', 'Pull the two handles on the sound curve, listen to the part, & add a soft start or end if you like.', 'Choose MP3, WAV or M4A & press \u201cCut & save\u201d.'],
+  faq: [['Is my file uploaded?', 'No. The sound is cut by your browser on your own device. Nothing is sent anywhere.'],
+    ['How do I make a ringtone?', 'Choose the song, mark 20 to 30 seconds that you like, add a soft start & end of 1 second, & save it as MP3. For an iPhone save it as M4A: a ringtone there is an M4A file whose ending is changed to .m4r.'],
+    ['What is \u201cTake the part out\u201d?', 'Then the marked part is removed & what stands before & after it is joined. That is handy to cut a pause, a cough or an advertisement out of a recording.'],
+    ['What do soft start & soft end do?', 'The sound rises from silence at the start (fade in) & falls to silence at the end (fade out) over the seconds that you set. A cut in the middle of a song sounds much better with it.'],
+    ['Does the quality suffer?', 'WAV keeps every value exactly. MP3 & M4A pack the sound once more: at 192 kbit/s you will hardly hear a difference.'],
+    ['How long may the file be?', 'Current browsers read the file piece by piece, so an hour of sound is no problem. Old browsers must open the whole file at once & stop at about 150 MB.']],
+  css: UI + MC + '.acw{position:absolute;inset:0;width:100%;height:100%}',
+  go(K) {
+    let S = null, url = '', pk = null; const P = progress(K), out = K.result({ title: 'Your cut', link: false, acts: false }), au = K.h('audio', { preload: 'auto' }), wave = K.h('canvas.acw', { 'aria-hidden': 'true' });
+    const mode = K.pick('What to do', [['keep', 'Keep the part'], ['drop', 'Take the part out']], { key: 'mode' }), fi = K.num('Soft start', { key: 'fi', value: 0, unit: 'seconds', slider: [0, 10, 0.5], min: 0, max: 60 }), fo = K.num('Soft end', { key: 'fo', value: 0, unit: 'seconds', slider: [0, 10, 0.5], min: 0, max: 60 }), vol = K.num('Loudness', { key: 'vol', value: 100, unit: '%', slider: [10, 200, 5], min: 1, max: 400 }), kind = K.pick('New file', [['mp3', 'MP3'], ['wav', 'WAV'], ['m4a', 'M4A']], { key: 'kind' }), rate = K.pick('Quality', [[128, '128'], [192, '192'], [256, '256'], [320, '320']], { key: 'rate', value: 192, hint: 'Kilobits in a second' });
+    const draw = () => { const r = wave.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = Math.max(10, Math.round(r.width * d)), H = Math.max(10, Math.round(r.height * d)); wave.width = W; wave.height = H; const g = wave.getContext('2d'); if (!pk) return; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, K.ink('--c2')); gr.addColorStop(0.5, K.ink('--c1')); gr.addColorStop(1, K.ink('--c2')); g.fillStyle = gr; const n = Math.floor(W / (3 * d)), top = Math.max(0.05, ...pk); for (let i = 0; i < n; i++) { let v = 0; for (let j = Math.floor(i * pk.length / n); j < Math.floor((i + 1) * pk.length / n); j++) v = Math.max(v, pk[j]); const h = Math.max(2 * d, v / top * H * 0.9); g.beginPath(); g.roundRect(i * 3 * d, (H - h) / 2, 2 * d, h, d); g.fill(); } };
+    const bar = trimBar(K, { on: (a, b, i) => { F.show(); au.currentTime = i ? Math.max(a, b - 2) : a; sum(); }, seek: t => { au.currentTime = t; } }), F = trimFields(K, bar, () => sum()); bar.back.append(wave); let stopAt = Infinity;
+    const playB = K.button('Play the part', () => { if (!S) return; if (!au.paused) return au.pause(); au.currentTime = bar.a; stopAt = bar.b; au.play().catch(() => K.toast('This browser cannot play this file, but it can cut it')); }, { small: 1, icon: 'play' }), tools = K.h('div', { hidden: true, style: { display: 'grid', gap: '12px' } }, bar, K.two(F.A, F.B), K.row(playB, K.button('The first 30 seconds', () => { bar.set(S.dur, bar.a, Math.min(S.dur, bar.a + 30)); F.show(); sum(); }, { small: 1 }), K.button('All', () => { bar.set(S.dur, 0, S.dur); F.show(); sum(); }, { small: 1 })));
+    au.addEventListener('timeupdate', () => { bar.head(au.currentTime); if (!au.paused && au.currentTime >= stopAt) au.pause(); }); au.addEventListener('pause', () => bar.head(null));
+    const sum = () => { rate.hidden = kind.v === 'wav'; if (!S) return out.empty('Choose a song or a recording.'); const Q = partsOf(S.dur, bar.a, bar.b, mode.v === 'keep'), len = lenOf(Q); if (len < 0.05) return out.empty('Nothing would be left. Mark a smaller part.'); out.big(clock(len, 1)).sub(mode.v === 'keep' ? 'from ' + clock(bar.a, 1) + ' to ' + clock(bar.b, 1) + ' of ' + clock(S.dur, 1) : clock(bar.b - bar.a, 1) + ' are taken out of ' + clock(S.dur, 1)); out.body(K.button('Cut & save', run, { main: 1, icon: 'down' }), P); };
+    const run = once(K, P, async () => { au.pause(); P.start('Starting'); const Q = partsOf(S.dur, bar.a, bar.b, mode.v === 'keep'), b = await cutSound(K, P, Q.map(p => [S, p[0], p[1]]), { kind: kind.v, bitrate: +rate.v, fi: fi.v || 0, fo: fo.v || 0, vol: (vol.v || 100) / 100 }); if (!b) return; const name = rename(S.name, kind.v, ' cut'); P.done(); out.body(K.h('audio.mta', { controls: true, src: URL.createObjectURL(b), 'aria-label': 'Listen to the cut' }), K.row(K.button('Save again', () => K.give(b, name), { icon: 'down' }), K.button('Cut again', sum)), P); out.big(K.size(b.size)).sub(name + ', ' + clock(lenOf(Q), 1)); K.cheer(out); await K.give(b, name); });
+    let turn = 0; const add = async X => { const f = [].concat(X)[0], my = ++turn; let o; try { o = await probe(K, f); if (!o.a) throw tell('This file has no sound.'); } catch (e) { if (!e || !e.say) console.warn(e); return K.toast(nice(e, 'This file could not be read.'), 5000); } if (my !== turn) return; au.pause(); if (url) URL.revokeObjectURL(url); S = o; pk = null; url = URL.createObjectURL(f); au.src = url; tools.hidden = false; bar.set(o.dur, 0, o.dur); F.dur(o.dur); draw(); sum(); P.start('Reading the sound', true);
+      /* the curve is drawn beside the work: cutting is possible before it is there, & a new file ends the reading of the old one */
+      try { const got = await peaks(K, o, 1600, { get off() { return my !== turn; }, set: (x, t) => { if (my === turn) P.set(x, t); } }); if (my !== turn) return; pk = got; } catch (e) { if (my !== turn) return; if (!e || !e.say) console.warn(e); K.toast(nice(e, 'The sound of this file cannot be read by this browser.'), 6000); } P.done(); draw(); };
+    new ResizeObserver(() => draw()).observe(bar); addEventListener('k-theme', draw); K.take = add; K.live(sum); K.stop(() => { au.pause(); if (url) URL.revokeObjectURL(url); });
+    K.sample = async () => { await add(demoSound('Example tune.wav', 8)); bar.set(S.dur, 2, 6); F.show(); fi.set(0.5); fo.set(1); };
+    return [K.drop(add, { accept: AUD + ',' + VID, label: 'Choose a sound file', icon: 'mic' }), K.wide(tools), K.form(mode, fi, fo, vol, kind, rate), out];
+  },
+  example: K => K.sample()
+};
