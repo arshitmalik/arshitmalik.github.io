@@ -3,12 +3,10 @@ import { stem, pages as pagesIn } from './_P_file.js';
 import { CSS as UI, progress, once, nice, fingers, tell } from './_P_ui.js';
 import { CSS as PG, PDF, locker, openPdf, load, bytesOf, pdfBlob, pdflib, demoPdf, sight, trial, pager } from './_P_pdf.js';
 import { typist, rgb01, inFile } from './_P_type.js';
+import { reach, tiles } from './_P_mark.js';
 import { PICS, open as openPic, clear } from './_P_img.js';
 
-/* the longest line through the middle of a page of w x h at an angle: a mark of 100 % reaches from edge to edge */
-export const reach = (w, h, a) => { const r = a * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)); return Math.min(c > 1e-9 ? w / c : Infinity, s > 1e-9 ? h / s : Infinity); };
-/* the middles of all marks when they cover a page: rows along the angle, every second row moved by half a step. mw, mh = size of a mark, gap = free room as a part of its size. Gives [[u, v], ...] */
-export const tiles = (w, h, a, mw, mh, gap, most = 600) => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); let dx = mw * (1 + gap), dy = Math.max(mh * (1 + gap * 2), mw * gap * 0.8), D = Math.hypot(w, h); const n = (D / dx + 2) * (D / dy + 2); if (n > most) { const k = Math.sqrt(n / most); dx *= k; dy *= k; } const L = [], nx = Math.ceil(D / 2 / dx) + 1, ny = Math.ceil(D / 2 / dy) + 1; for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) { const x = (i + (j % 2 ? 0.5 : 0)) * dx, y = j * dy, u = w / 2 + x * c + y * s, v = h / 2 - x * s + y * c, ex = Math.abs(mw / 2 * c) + Math.abs(mh / 2 * s), ey = Math.abs(mw / 2 * s) + Math.abs(mh / 2 * c); if (u + ex > 0 && u - ex < w && v + ey > 0 && v - ey < h) L.push([u, v]); } return L; };
+export { reach, tiles };
 export const tests = [[() => reach(600, 800, 0), 600], [() => reach(600, 800, 90), 800], [() => +reach(600, 800, 45).toFixed(3), 848.528], [() => reach(800, 600, -90), 600], [() => tiles(600, 800, 0, 100, 20, 1).some(([u, v]) => u === 300 && v === 400), true], [() => tiles(600, 800, 30, 60, 12, 0.2, 100).length <= 130, true], [() => tiles(100, 100, 0, 400, 50, 0.5).length > 0, true], [() => tiles(600, 800, 45, 150, 30, 0.8).every(([u, v]) => u > -100 && u < 700 && v > -100 && v < 900), true]];
 
 export default {

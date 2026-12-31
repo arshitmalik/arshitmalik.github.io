@@ -1,7 +1,7 @@
 /* What is left of a salary in Indonesia: PPh 21, JHT, JP & BPJS Kesehatan, with THR as a 13th salary */
 import { bands, bandText, coin } from './_C_pay.js';
 import { plus, twoMonths, page, usual } from './_T_pay.js';
-const m = coin('Rp ', 'en-GB', 0);
+const m = coin('Rp\u00a0', 'en-GB', 0);
 /* all numbers of a year. jp & kes: only so much of a monthly wage counts for the pension & the health insurance; job: the most of the allowance for costs of the job */
 const Y = { 2026: { B: [[60e6, 5], [250e6, 15], [500e6, 25], [5e9, 30], [Infinity, 35]], me: 54e6, more: 4.5e6, job: 6e6, jp: 11086300, kes: 12e6 } }, B = Y[2026].B;
 /* the part of the income without tax (PTKP) for a code from TK0 to K3 */
@@ -18,7 +18,7 @@ export const tests = [[() => tx(60e6), 3e6], [() => tx(250e6), 31.5e6], [() => t
 let extra = 0; /* the first line of the result says when the THR is in it */
 const X = T(120e6), Z = T(180e6, { code: 'K1' }), H = twoMonths(calc, { gross: 130e6, thr: 1 }, 'thr');
 export default page({
-  slug: 'salary-calculator-indonesia', land: 'ID', name: 'Indonesia salary calculator', icon: 'Rp', sign: 'Rp ', dec: 0, top: 8, h: 4, g: 28, calc: o => { extra = o.thr; return calc(o); }, get grossName() { return extra ? 'Pay before tax, with THR' : 'Pay before tax'; }, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1000000, hours: 40,
+  slug: 'salary-calculator-indonesia', land: 'ID', name: 'Indonesia salary calculator', icon: 'Rp', sign: 'Rp\u00a0', dec: 0, top: 8, h: 4, g: 28, calc: o => { extra = o.thr; return calc(o); }, get grossName() { return extra ? 'Pay before tax, with THR' : 'Pay before tax'; }, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1000000, hours: 40,
   title: 'Salary calculator Indonesia 2026/27: PPh 21 & BPJS', desc: 'Your net salary in Indonesia after PPh 21, JHT, JP & BPJS Kesehatan, with your PTKP status & THR. Shows every step with your own numbers & the law.', lead: 'What is left of your salary after PPh 21 & BPJS?',
   words: 'indonesia salary calculator gaji bersih kalkulator pph 21 hitung gaji bersih bpjs jht jp kesehatan ptkp tk0 k1 thr take home pay rupiah 2026 2027', near: ['salary-calculator-malaysia', 'salary-calculator-vietnam', 'salary-hike-calculator'],
   year: 'since 1 March 2026', from: '2027-01-01', to: '2027-02-28', after: 'The limit of the pension (JP) gets a new number every March. This page still uses Rp 11,086,300 a month, so your pay can be a little different now.', checked: '2027-01-01', src: [['Law PP 46/2015: old-age savings (JHT)', 'https://peraturan.go.id/id/pp-no-46-tahun-2015'], ['Law Perpres 64/2020: BPJS Kesehatan', 'https://peraturan.go.id/files/ps64-2020.pdf']],
