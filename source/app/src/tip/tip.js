@@ -77,7 +77,7 @@ export const cup = o => {
   };
   const tick = () => { clearTimeout(timer); if (!due || talk) return; if (look() && o.free()) { speak(); return; } if (++tries < 80) timer = setTimeout(tick, 900); };
   /* after every good answer. f = facts for the jokes; sad = a topic after which nobody jokes */
-  const answered = (f, sad) => { const s = get(), d = today(); put({ n: s.n + 1, all: Math.max(s.all + 1, f.n || 0), ...(s.day === d ? {} : { day: d, c: 0, x: 0 }) }); facts = { ...f, n: get().all }; look(); wake(2.4, 1.6); const q = get(); if (sad || q.off || paid() || q.n < q.need || q.c >= 3 || now() < q.rest || document.hidden) return; due = true; tries = 0; clearTimeout(timer); timer = setTimeout(tick, 1700); };
+  const answered = (f, sad) => { const s = get(), d = today(); put({ n: s.n + 1, all: Math.max(s.all + 1, f.n || 0), ...(s.day === d ? {} : { day: d, c: 0, x: 0 }) }); facts = { ...f, n: get().all }; look(); wake(2.4, 1.6); const q = get(); if (sad || f.study || q.off || paid() || q.n < q.need || q.c >= 3 || now() < q.rest || document.hidden) return; due = true; tries = 0; clearTimeout(timer); timer = setTimeout(tick, 1700); };
   b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b._v = v; if (watch) watch.observe(b); b.addEventListener('pointerdown', () => wake(2, 2.4)); if (o.bars && window.ResizeObserver) new ResizeObserver(look).observe(o.bars);
   o.host.prepend(b); setTimeout(() => { wake(2); look(); }, 120); return { el: b, look, hush, answered, stop: () => { due = false; clearTimeout(timer); hush(); }, repaint: () => { b.classList.contains('up') && wake(.2); }, get talk() { return talk; }, get due() { return due; }, speak: f => { facts = f || facts || { n: 5, m: 22, s: 3 }; hush(); speak(); } };
 };
