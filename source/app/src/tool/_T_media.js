@@ -1,0 +1,109 @@
+/* What the sound tools of this set share: open a file, read its sound piece by piece, write a new file of any kind, the picture of a sound as bars of glass, one player for the page */
+import { clock, stem, ext } from './_P_file.js';
+import { tell, progress } from './_P_ui.js';
+import { probe, sink, formatOf, MIME, need, mb, AUD, trimBar, trimFields } from './_P_media.js';
+import { resampler, mixTo, meter, limiter, addFlac, dB } from './_T_sound.js';
+
+export const SOUNDS = AUD + ',.oga,.weba,.mka,.m4b,.m4r,.aif,.aiff,.caf';
+/* lets the page breathe. Unlike a timer this is not slowed down when the page lies in the background */
+export const tick = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+
+/* ---------- open & read ---------- */
+/* AIFF, the plain sound file of older Macs: no browser reads it, but it is simple. Gives { rate, ch, bits, off, n, le } or null */
+export const aiffHead = u => {
+  const v = new DataView(u.buffer, u.byteOffset, u.byteLength), id = p => String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]); if (u.length < 54 || id(0) !== 'FORM' || !/^AIF[FC]$/.test(id(8))) return null; const o = { le: false }; let p = 12;
+  while (p + 8 <= u.length) { const k = id(p), n = v.getUint32(p + 4), q = p + 8; if (k === 'COMM' && q + 18 <= u.length) { o.ch = v.getUint16(q); o.n = v.getUint32(q + 2); o.bits = v.getUint16(q + 6); const e = (v.getUint16(q + 8) & 32767) - 16383; o.rate = Math.round(v.getUint32(q + 10) * Math.pow(2, e - 31) + v.getUint32(q + 14) * Math.pow(2, e - 63)); if (id(8) === 'AIFC') { const c = id(q + 18); if (c === 'sowt') o.le = true; else if (c !== 'NONE' && c !== 'twos') return null; } } if (k === 'SSND') { o.off = q + 8 + v.getUint32(q); break; } p = q + n + (n & 1); }
+  return o.rate > 0 && o.ch > 0 && o.off && [8, 16, 24, 32].includes(o.bits) ? o : null;
+};
+const OLD = { wma: 'WMA is an old kind of Windows', amr: 'AMR is an old kind of phone recorders', '3gp': 'Old phone recordings (3GP) mostly hold AMR sound', ra: 'RA is a very old kind' };
+/* Opens a sound file or a film. Gives what probe() of the media parts gives, with rate & ch as they really come out of the decoder. fine = its values have more than 16 bits */
+export const open = async (K, f) => {
+  let s = null, bad = null; const q = '\u201c' + (f && f.name || 'This file') + '\u201d'; if (!f || !f.size) throw tell(q + ' is empty.');
+  try { s = await probe(K, f); if (!s.a) throw Object.assign(tell(q + ' has no sound in it.'), { mute: 1 }); if (await s.a.canDecode().catch(() => false)) for await (const x of new s.M.AudioSampleSink(s.a).samples()) { s.rate = x.sampleRate; s.ch = x.numberOfChannels; s.fine = /^pcm-[sf](24|32|64)/.test(s.a.codec) || s.a.codec === 'flac' && /^s32/.test(x.format); x.close(); break; } if (s.rate) return s; } catch (e) { if (e && e.mute) throw e; bad = e; }
+  const h = aiffHead(new Uint8Array(await f.slice(0, 65536).arrayBuffer())); if (h) return { M: await mb(K), f, name: f.name, size: f.size, dur: h.n / h.rate, rate: h.rate, ch: h.ch, fine: h.bits > 16, aiff: h, a: { codec: 'pcm', numberOfChannels: h.ch, sampleRate: h.rate } };
+  /* the last try: the browser opens the whole file at once. That needs much memory, so only for files that are not too large */
+  if (f.size < 15e7) { const A = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { const p = await new A(1, 1, 48000).decodeAudioData(await f.arrayBuffer()); if (p && p.length) return Object.assign(s || { M: await mb(K), f, name: f.name, size: f.size, a: { codec: ext(f.name) || 'sound', numberOfChannels: p.numberOfChannels, sampleRate: p.sampleRate } }, { pcm: p, dur: p.duration, rate: p.sampleRate, ch: p.numberOfChannels }); } catch (e) {} }
+  const o = OLD[ext(f.name)]; throw tell(o ? o + ': browsers cannot read it.' : s && s.a ? 'The sound of ' + q + ' has a coding (' + String(s.a.codec || 'unknown').toUpperCase() + ') that this browser cannot read. Try Chrome or Edge.' : bad && bad.say ? bad.message : q + ' could not be read. It may be damaged.');
+};
+/* The sound from a to b (seconds), piece by piece: { P: rows of numbers, r: values in a second }. A hole inside the file becomes silence, so the length stays right */
+export async function* frames(K, s, a = 0, b = s.dur + 1) {
+  if (s.aiff) { const h = s.aiff, w = h.bits / 8, step = w * h.ch, i1 = Math.min(h.n, Math.round(b * h.rate)); for (let i = Math.max(0, Math.round(a * h.rate)); i < i1; i += h.rate) { const n = Math.min(h.rate, i1 - i), v = new DataView(await s.f.slice(h.off + i * step, h.off + (i + n) * step).arrayBuffer()), m = Math.floor(v.byteLength / step), P = Array.from({ length: h.ch }, () => new Float32Array(m)); for (let j = 0; j < m; j++) for (let c = 0; c < h.ch; c++) { const p = (j * h.ch + c) * w; P[c][j] = w === 2 ? v.getInt16(p, h.le) / 32768 : w === 1 ? v.getInt8(p) / 128 : w === 4 ? v.getInt32(p, h.le) / 2147483648 : (h.le ? v.getInt8(p + 2) * 65536 + v.getUint8(p + 1) * 256 + v.getUint8(p) : v.getInt8(p) * 65536 + v.getUint8(p + 1) * 256 + v.getUint8(p + 2)) / 8388608; } if (m) yield { P, r: h.rate }; if (m < n) return; } return; }
+  if (s.pcm) { const B = s.pcm, r = B.sampleRate, i1 = Math.min(B.length, Math.round(b * r)); for (let i = Math.max(0, Math.round(a * r)); i < i1; i += r) { const P = []; for (let c = 0; c < B.numberOfChannels; c++) P.push(B.getChannelData(c).subarray(i, Math.min(i1, i + r))); yield { P, r }; await tick(); } return; }
+  let next = null; for await (const x of new s.M.AudioSampleSink(s.a).samples(a, b)) {
+    const n = x.numberOfFrames, r = x.sampleRate, t = x.timestamp, i0 = Math.max(0, Math.round((a - t) * r)), i1 = Math.min(n, Math.round((b - t) * r)), P = []; for (let c = 0; c < x.numberOfChannels; c++) { const y = new Float32Array(n); x.copyTo(y, { planeIndex: c, format: 'f32-planar' }); P.push(i0 || i1 < n ? y.subarray(i0, Math.max(i0, i1)) : y); } x.close();
+    if (next != null && t > next + 0.03) for (let g = Math.min(36000, t - next); g > 0; g -= 1) yield { P: P.map(() => new Float32Array(Math.round(Math.min(1, g) * r))), r }; next = t + n / r; if (i1 > i0) yield { P, r };
+  }
+}
+/* the same sound with o.ch channels & o.rate values in a second, o.gain times louder; o.limit: nothing gets louder than -1 dB */
+export async function* tuned(K, s, a, b, o) {
+  let R = null, r = 0, L = o.limit ? limiter(o.rate, o.ch) : null, last = performance.now(); const g = o.gain == null ? 1 : o.gain, out = P => { if (g !== 1) P = P.map(p => { const y = new Float32Array(p.length); for (let i = 0; i < y.length; i++) y[i] = p[i] * g; return y; }); return L ? L.push(P) : P; };
+  for await (const q of frames(K, s, a, b)) { if (q.r !== r) { if (R) { const e = R.end(); if (e && e[0].length) yield out(e); } r = q.r; R = resampler(r, o.rate, o.ch); } const P = out(R.push(mixTo(q.P, o.ch))); if (P[0].length) yield P; if (performance.now() - last > 45) { await tick(); last = performance.now(); } }
+  const e = R && R.end(); if (e && e[0].length) { const P = out(e); if (P[0].length) yield P; } if (L) { const P = L.end(); if (P[0].length) yield P; }
+}
+/* Listens to a whole file once. Gives the curve & the strength in dB (50 of each in a second), the table for the loudness (10 in a second) & the highest peak. null after Stop */
+export const PER = 50;
+export const listen = async (K, s, ctl, say) => {
+  const N = Math.max(1, Math.ceil(s.dur * PER) + 2); let pk = new Float32Array(N), m = null, r = 0, n = 0, at = 0, sq = 0, cnt = 0, top = 0, last = performance.now(); const lv = [];
+  for await (const q of frames(K, s)) { if (ctl && ctl.off) return null; const P = mixTo(q.P, Math.min(2, q.P.length)), c2 = P.length, len = P[0].length; if (!m || q.r !== r) { const old = m; r = q.r; m = meter(r, c2); if (old) m.E.push(...old.E); } m.add(P); const step = r / PER; for (let i = 0; i < len; i++) { let x = 0; for (let c = 0; c < c2; c++) { const y = Math.abs(P[c][i]); if (y > x) x = y; sq += y * y; } if (x > top) top = x; if (++cnt >= step) { if (at < N) pk[at] = top; at++; lv.push(dB(Math.sqrt(sq / cnt / c2))); top = 0; sq = 0; cnt -= step; } } n += len / r; if (performance.now() - last > 45) { if (say) say(Math.min(1, n / s.dur), pk, at); await tick(); last = performance.now(); } }
+  if (cnt > 0 && at < N) { pk[at++] = top; } if (!m) return null; return { pk: pk.slice(0, Math.max(1, Math.min(at, N))), lv: Float32Array.from(lv), E: m.E, peak: m.peak, dur: n };
+};
+
+/* ---------- write ---------- */
+const LOWER = [48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];
+export const KIND = { mp3: { n: 'MP3', codec: 'mp3', rates: LOWER }, m4a: { n: 'M4A', codec: 'aac', rates: LOWER }, ogg: { n: 'OGG', codec: 'opus', rates: [48000] }, flac: { n: 'FLAC', codec: 'flac' }, wav: { n: 'WAV', codec: 'pcm-s16' } };
+/* the sample rate that a kind of file can hold: the wish itself, or the next higher one, or the highest */
+export const rateFor = (kind, r) => { const R = KIND[kind].rates; if (!R) return Math.min(192000, Math.max(8000, r)); if (R.includes(r)) return r; const up = R.filter(x => x > r); return up.length ? up[up.length - 1] : R[0]; };
+/* kbit/s that really fit: MP3 & M4A hold less at low sample rates */
+export const kbpsFor = (kind, rate, ch, kbps) => kind === 'mp3' ? Math.min(kbps, rate >= 32000 ? 320 : rate >= 16000 ? 160 : 64) : kind === 'm4a' ? Math.min(kbps, Math.floor(rate * ch * 6 / 1000)) : kind === 'ogg' ? Math.min(kbps, 256 * ch) : kbps;
+/* the size of the new file in bytes. Exact for WAV, close for all with a fixed rate, a guess for FLAC (it depends on the sound) */
+export const sizeFor = (kind, dur, rate, ch, kbps, deep) => kind === 'wav' ? 44 + Math.round(dur * rate) * ch * (deep ? 3 : 2) : kind === 'flac' ? Math.round(dur * rate * ch * (deep ? 3 * 0.7 : 2 * 0.58)) : Math.round(dur * kbpsFor(kind, rate, ch, kbps) * 125 + 2000);
+/* A new sound file. o: rate, ch, kbps, deep (24 bits), tags, dur (about how long). Gives { add(rows), end() → the file, stop() } */
+export const writer = async (K, M, kind, o) => {
+  const k = KIND[kind], S = sink(M), whole = kind === 'wav' || kind === 'flac'; if (kind === 'flac') addFlac(M); else if (kind !== 'wav' && !await need(K, M, k.codec, { numberOfChannels: o.ch, sampleRate: o.rate })) throw tell('This browser cannot write ' + k.n + '. Choose WAV or FLAC.');
+  const big = kind === 'wav' && sizeFor('wav', o.dur || 0, o.rate, o.ch, 0, o.deep) > 4e9, out = new M.Output({ format: big ? new M.WavOutputFormat({ large: true }) : formatOf(M, kind), target: S.target }), src = new M.AudioSampleSource(whole ? { codec: kind === 'flac' ? 'flac' : o.deep ? 'pcm-s24' : 'pcm-s16' } : { codec: k.codec, bitrate: kbpsFor(kind, o.rate, o.ch, o.kbps || 192) * 1000 }); let n = 0;
+  out.addAudioTrack(src); if (o.tags) out.setMetadataTags(o.tags); await out.start();
+  return { get time() { return n / o.rate; }, add: async P => { const N = P[0].length; if (!N) return; const s16 = whole && !o.deep, d = s16 ? new Int16Array(N * o.ch) : new Float32Array(N * o.ch); for (let c = 0; c < o.ch; c++) { const p = P[c], at = c * N; for (let i = 0; i < N; i++) { const x = p[i]; d[at + i] = s16 ? Math.max(-32768, Math.min(32767, Math.round(x * 32768))) : x > 1 ? 1 : x < -1 ? -1 : x; } } const s = new M.AudioSample({ data: d, format: s16 ? 's16-planar' : 'f32-planar', numberOfChannels: o.ch, sampleRate: o.rate, timestamp: n / o.rate }); n += N; await src.add(s); s.close(); },
+    end: async () => { src.close(); await out.finalize(); return S.file(MIME[kind]); }, stop: () => out.cancel().catch(() => {}) };
+};
+/* title, artist, album & cover of a file, without the raw parts that fit only into its own kind */
+export const tagsOf = async s => { try { const t = await s.input.getMetadataTags(), o = {}; for (const k of ['title', 'artist', 'album', 'albumArtist', 'trackNumber', 'tracksTotal', 'genre', 'date', 'comment', 'lyrics', 'images']) if (t[k] != null && t[k] !== '' && !(Array.isArray(t[k]) && !t[k].length)) o[k] = t[k]; return o; } catch (e) { return {}; } };
+
+/* ---------- the picture of a sound: bars of glass on a mirror ---------- */
+const HUES = [325, 276, 226, 188];
+/* the loudest value of each of n equal parts of a curve, between the parts a & b (0 to 1) of its length */
+export const squeeze = (pk, n, a = 0, b = 1) => { const o = new Float32Array(n), N = pk.length; for (let i = 0; i < n; i++) { const p = (a + (b - a) * i / n) * N, q = Math.max(p + 1, (a + (b - a) * (i + 1) / n) * N); let m = 0; for (let j = Math.floor(p); j < Math.min(N, q); j++) if (pk[j] > m) m = pk[j]; o[i] = m; } return o; };
+/* cv: canvas; pk: the curve. o: from & to (the lit part, 0 to 1), head (place of the player, 0 to 1), h (height of the bars), hues, stops [[place, hue], ...] (colours at certain places), top (value that fills the height), flags [0 to 1] */
+export const wave = (K, cv, pk, o = {}) => {
+  const d = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const step = o.step || (w < 260 ? 4 : 5), bw = step * 0.64, n = Math.max(4, Math.floor((w + step - bw) / step)), x0 = (w - n * step + step - bw) / 2, V = pk && pk.length ? squeeze(pk, n) : new Float32Array(n), top = o.top || Math.max(0.08, ...V), base = h * 0.66, hi = base - 3, up = new Path2D(), down = new Path2D(), shine = new Path2D();
+  for (let i = 0; i < n; i++) { const x = x0 + i * step, y = Math.max(bw, Math.pow(Math.min(1, V[i] / top), 0.85) * hi), r = bw / 2; up.roundRect(x, base - y, bw, y, r); down.roundRect(x, base + 2, bw, Math.max(1.5, y * 0.42), r); if (y > 9) shine.roundRect(x + bw * 0.16, base - y + r * 0.9, Math.max(0.8, bw * 0.26), Math.max(2, y * 0.5), bw * 0.13); }
+  const a = o.from == null ? 0 : o.from, b = o.to == null ? 1 : o.to, part = (lo, hi1, paint) => { if (hi1 <= lo) return; g.save(); g.beginPath(); g.rect(lo * w, 0, (hi1 - lo) * w, h); g.clip(); paint(); g.restore(); }, soft = K.ink('--line'), dull = () => { g.fillStyle = soft; g.fill(up); g.globalAlpha = 0.4; g.fill(down); g.globalAlpha = 1; };
+  part(0, a, dull); part(b, 1, dull); part(a, b, () => { const C = o.hues || HUES, G = g.createLinearGradient(0, 0, w, 0); if (o.stops) o.stops.forEach(([x, c]) => G.addColorStop(Math.max(0, Math.min(1, x)), 'hsl(' + c + ' 86% 60%)')); else { C.forEach((c, i) => G.addColorStop(C.length > 1 ? i / (C.length - 1) : 0, 'hsl(' + c + ' 88% 60%)')); if (C.length < 2) G.addColorStop(1, 'hsl(' + (C[0] + 26) + ' 88% 60%)'); } g.fillStyle = G; g.fill(up); /* light from above, shade at the foot, & a narrow line of light on the left side: glass */ const L = g.createLinearGradient(0, 0, 0, base); L.addColorStop(0, 'rgba(255,255,255,.38)'); L.addColorStop(0.55, 'rgba(255,255,255,0)'); L.addColorStop(1, 'rgba(24,0,70,.26)'); g.fillStyle = L; g.fill(up); g.fillStyle = 'rgba(255,255,255,.62)'; g.fill(shine); g.fillStyle = G; g.globalAlpha = 0.42; g.fill(down); g.globalAlpha = 1; });
+  /* the mirror fades away downwards */ const F = g.createLinearGradient(0, base, 0, h); F.addColorStop(0, 'rgba(0,0,0,0)'); F.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = F; g.fillRect(0, base + 1, w, h - base); g.globalCompositeOperation = 'source-over';
+  for (const f of o.flags || []) { const x = f * w; g.fillStyle = '#ffb020'; g.beginPath(); g.roundRect(x - 1, 4, 2, base - 4, 1); g.fill(); g.beginPath(); g.moveTo(x, 3); g.lineTo(x + 11, 7.5); g.lineTo(x, 12); g.fill(); }
+  if (o.head != null) { const x = Math.max(1.5, Math.min(w - 1.5, o.head * w)); g.fillStyle = K.ink('--ink'); g.beginPath(); g.roundRect(x - 1.25, 0, 2.5, h, 1.25); g.fill(); }
+};
+
+/* ---------- one player for the page ---------- */
+/* play(key, address, on, from): starts it, or stops it when it runs already. on(time, playing) is called for every new picture while it runs, & once at its end */
+export const player = K => {
+  const au = K.h('audio', { preload: 'auto' }); let cur = null, raf = 0, stopAt = Infinity; const say = on => { if (cur) cur.on(au.currentTime, on); }, loop = () => { if (au.paused) return; if (au.currentTime >= stopAt) { au.pause(); return; } say(true); raf = requestAnimationFrame(loop); };
+  au.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); }); for (const e of ['pause', 'ended']) au.addEventListener(e, () => { cancelAnimationFrame(raf); say(false); }); K.stop(() => { au.pause(); au.removeAttribute('src'); });
+  return { get key() { return cur && cur.key; }, get on() { return !au.paused; }, get time() { return au.currentTime; }, au,
+    async play(key, url, on, from, to) { if (cur && cur.key === key && !au.paused && from == null) { au.pause(); return; } const other = !cur || cur.key !== key; if (other) { if (cur) { au.pause(); cur.on(0, false, true); } cur = { key, on }; au.src = url; } else cur.on = on; stopAt = to == null ? Infinity : to; if (from != null) au.currentTime = from; else if (!other && au.ended) au.currentTime = 0; try { await au.play(); } catch (e) { if (e.name !== 'AbortError') { cur.on(0, false, true); K.toast('This browser cannot play this file, but the file itself is fine', 4500); } } },
+    stop(key) { if (!cur || key != null && cur.key !== key) return; au.pause(); cur.on(0, false, true); cur = null; } };
+};
+/* the round button that plays & stops */
+export const playBtn = (K, name, on) => { const b = K.h('button.tm-p', { type: 'button', 'aria-label': 'Play ' + name, html: K.sign('play', 22), onclick: on }); b.show = x => { if (b._x === x) return; b._x = x; b.innerHTML = K.sign(x ? 'pause' : 'play', 22); b.setAttribute('aria-label', (x ? 'Stop ' : 'Play ') + name); }; return b; };
+
+/* The fold in which a part of a sound is marked: a bar with two handles over the curve, the times as fields. o: dur, a, b, hues, pk() → the curve, on(a, b), seek(t), fields, more (things below).
+   Gives an element with look() (draw again), set(a, b) & head(t) */
+export const cutBox = (K, o) => { const cv = K.h('canvas', { 'aria-hidden': 'true' }), say = () => { F.show(); o.on(bar.a, bar.b); }, bar = trimBar(K, { on: say, seek: o.seek }), F = trimFields(K, bar, say), el = K.h('div.tm-f', { hidden: true }, bar, K.two(F.A, F.B, ...(o.fields || [])), o.more || null); bar.back.append(cv); bar.set(o.dur, o.a, o.b); F.dur(o.dur); el.look = () => { if (!el.hidden) wave(K, cv, o.pk(), { hues: o.hues }); }; el.set = (a, b) => { bar.set(o.dur, a, b); say(); }; el.head = bar.head; return el; };
+
+/* ---------- progress with a small glass ball in which something moves while a file is made ---------- */
+export const maker = (K, film) => { const P = progress(K); P.classList.add('tm-m'); P.prepend(K.h('span.tm-o' + (film ? '.film' : ''), { 'aria-hidden': 'true' }, [0, 1, 2, 3].map(i => K.h('i', { style: { '--i': i } })))); return P; };
+export const CSS = '.tm-o{position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.3) 18%,transparent 40%),radial-gradient(circle at 72% 86%,hsl(188 95% 70%),transparent 52%),linear-gradient(150deg,hsl(325 85% 62%),hsl(276 80% 56%) 52%,hsl(226 85% 58%));box-shadow:inset 0 -5px 10px rgba(20,0,70,.35),inset 0 0 0 1.500px rgba(255,255,255,.5),0 6px 14px -5px hsl(276 70% 40%/.6)}.tm-o i{width:4px;height:20px;border-radius:3px;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(20,0,60,.4);transform:scaleY(.4)}.tm-o.film i{width:15px;height:21px;position:absolute;left:15px;top:12px;border-radius:4px;opacity:0}'
+  + '@media(prefers-reduced-motion:no-preference){.tm-o i{animation:tm-b .9s calc(var(--i)*-.23s) infinite alternate ease-in-out}.tm-o.film i{animation:tm-f 2s calc(var(--i)*-.5s) infinite linear}}@keyframes tm-b{to{transform:scaleY(1.1)}}@keyframes tm-f{0%{transform:translateX(26px) rotate(14deg) scale(.7);opacity:0}35%{transform:none;opacity:1}65%{transform:none;opacity:1}100%{transform:translateX(-26px) rotate(-14deg) scale(.7);opacity:0}}:root[data-few] .tm-o i{animation:none}'
+  + '.tm-p{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.8) 0 7%,transparent 38%),linear-gradient(140deg,var(--main),var(--main2));box-shadow:0 6px 14px -6px hsl(var(--h) 70% 35%/.8),inset 0 1.500px 0 rgba(255,255,255,.45);transition:transform .3s var(--spring)}.tm-p:active{transform:scale(.9)}.tm-p:disabled{opacity:.35;box-shadow:none}.tm-w{display:block;width:100%;height:56px;cursor:pointer;touch-action:pan-y}'
+  + '.tm-r{display:grid;gap:7px 12px;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;padding:13px 13px 12px;border-radius:21px;background:var(--wash);box-shadow:inset 0 0 0 1.500px var(--line);min-width:0}.tm-r>.tm-w{grid-column:2/-1}.tm-r>div{grid-column:1/3;min-width:0}.tm-r b{display:block;font-weight:660;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-r small{display:block;color:var(--soft);font-size:14px;line-height:1.4;overflow-wrap:anywhere}.tm-r small.bad{color:var(--bad);font-weight:600}.tm-r>span{display:flex;align-items:center;gap:4px;justify-content:flex-end}.tm-f{grid-column:1/-1;display:grid;gap:12px;padding:6px 0 4px;min-width:0}.tm-f .mtb{background:var(--card)}.tm-f .mtb canvas{position:absolute;inset:0;width:100%;height:100%}.tm-l{display:grid;gap:11px;min-width:0}.tm-l:empty{display:none}.tm-x{width:40px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--soft)}@media(hover:hover){.tm-x:hover{background:var(--wash2);color:var(--ink)}}';
+export { clock, stem };

@@ -4,6 +4,7 @@ export const GROUPS = {
   pdf: { n: 'PDF & papers', h: 8, g: 344, d: 'Join, split, shrink & sign documents without any upload' },
   media: { n: 'Video & sound', h: 276, g: 214, d: 'Cut, convert & record on your own device' },
   money: { n: 'Money', h: 152, g: 194, d: 'Loans, savings, tax rates & prices' },
+  tax: { n: 'Pay & tax by country', h: 134, g: 88, d: 'Take-home pay, income tax & VAT, country by country, with the official source' },
   maths: { n: 'Numbers & study', h: 222, g: 262, d: 'Calculators that also show the way' },
   time: { n: 'Dates & time', h: 28, g: 350, d: 'Ages, days, clocks & timers' },
   units: { n: 'Units', h: 188, g: 226, d: 'Length, weight, land, heat & more' },

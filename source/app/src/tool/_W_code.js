@@ -1,5 +1,5 @@
 /* Shared parts of the code tools: the place of a fault in words, & colours for code */
-import { esc } from './_W_text.js';
+import { esc, short } from './_W_text.js';
 /* where a place in a text lies: { line, col, say: "Line 3, column 14" } */
 export const place = (s, i) => { const b = s.slice(0, i), line = b.split('\n').length, col = i - b.lastIndexOf('\n'); return { line, col, say: 'Line ' + line + ', column ' + col }; };
 /* the line of a fault with a mark under the place */
@@ -16,3 +16,12 @@ export const room = (K, o = {}) => { const el = K.h('div.wk-r'), L = []; let cur
   addEventListener('message', e => { if (!cur || e.source !== cur.contentWindow || !e.data || typeof e.data !== 'object') return; if (typeof e.data.tall === 'number' && o.grow) { tall = Math.max(120, Math.min(o.most || 4000, Math.ceil(e.data.tall))); size(cur); } for (const f of L) f(e.data); });
   el.show = html => { const f = K.h('iframe', { sandbox: 'allow-scripts', title: o.title || 'Preview', referrerpolicy: 'no-referrer' }), old = cur; size(f); f.addEventListener('load', () => { if (!f.contentWindow) return; f.contentWindow.postMessage({ box: html }, '*'); cur = f; setTimeout(() => { if (old && old !== f) old.remove(); f.style.visibility = 'visible'; }, old ? 90 : 0); }, { once: true }); f.src = new URL('../box.html', location.href).href; el.append(f); if (!old) cur = f; };
   el.on = f => { L.push(f); }; el.height = h => { tall = h; if (cur) size(cur); }; return el; };
+/* a text box whose whole text stays on this device. The boxes of the kit keep only the first 20,000 letters, which would cut a long page or paper after a reload.
+   save() is called after each change & gives false when the text is too long to be kept */
+export const kept = (K, label, k, x = {}) => { const old = K.keep(k), el = K.area(label, Object.assign({}, x, { key: false, value: typeof old === 'string' ? old : x.value })), most = x.most || 1500000; let last = el.v; if (x.code) el.input.dir = 'ltr'; el.save = () => { const t = el.v; if (t.length > most) return false; if (t !== last) { last = t; K.keep(k, t); } return true; }; return el; };
+/* A text box with millions of letters makes every key slow. A large text is kept beside the box: the box shows only its start & is locked, the tool works on all of it.
+   load(text) puts a text in, all() gives the whole text, big() says whether it lies beside the box */
+export const store = (K, area, most = 600000) => { let all = null, view = ''; const i = area.input, note = K.h('small.k-h', { hidden: true }), free = () => { all = null; i.readOnly = false; note.hidden = true; }; i.dir = 'ltr'; area.append(note);
+  area.load = t => { free(); if (t.length > most) { all = t; view = short(t, 4000); i.readOnly = true; note.textContent = 'A large text with ' + K.fmt(t.length) + ' letters. The box shows only its start, the page works on all of it. \u201cClear\u201d empties the box.'; note.hidden = false; area.set(view); /* the box writes every line break in its own way */ view = i.value; } else area.set(t); };
+  area.big = () => all != null; area.all = () => { if (all != null && i.value !== view) free(); if (all == null && i.value.length > most) { const t = i.value; area.load(t); return t; } return all != null ? all : i.value; };
+  i.addEventListener('paste', e => { const t = e.clipboardData ? e.clipboardData.getData('text') : ''; if (t.length > most || all != null && t) { e.preventDefault(); area.load(t); } }); K.fill = area.load; return area; };

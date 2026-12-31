@@ -1,5 +1,5 @@
 /* Finds the differences between two texts: line by line with the changed words marked, or word by word */
-import { cutter, calm, linesOf, esc } from './_W_text.js';
+import { cutter, calm, linesOf, esc, flow as way } from './_W_text.js';
 /* the shortest list of changes that turns list a into list b (the method of E. Myers). Gives [['=', 3], ['-', 1], ['+', 2], ...],
    or the same with one large change in the middle when the texts differ in more than `most` places or the time is over */
 export const diff = (A, B, most = 1500, until = 0) => {
@@ -55,7 +55,7 @@ export default {
   example: K => { const f = k => K.fields.find(x => x.key === k); f('a').set('Shopping list for Saturday\n2 kg rice\n1 litre milk\n6 eggs\nA loaf of brown bread\nTea\n\nCall the plumber at 10 o\u2019clock.\nPay the electricity bill.'); f('b').set('Shopping list for Sunday\n2 kg rice\n2 litres milk\n6 eggs\nA loaf of white bread\nTea\nSugar\n\nCall the plumber at 11 o\u2019clock.'); },
   go(K) {
     const a = K.area('First text', { key: 'a', rows: 7, place: 'Paste the first (old) text here' }), b = K.area('Second text', { key: 'b', rows: 7, place: 'Paste the second (new) text here' }), by = K.pick('Compare', [['l', 'Line by line'], ['w', 'Word by word']], { key: 'by' }), view = K.pick('Show', [['1', 'One list'], ['2', 'Side by side']], { key: 'view', value: K.touch() ? '1' : '2' }), nocase = K.check('Ignore capitals', { key: 'nc', hint: 'Hello = hello' }), space = K.check('Ignore spaces', { key: 'sp', hint: 'At the start & end of a line, & double spaces' }), only = K.check('Hide equal lines', { key: 'only', hint: 'Show only what changed' });
-    a.input.dir = b.input.dir = 'auto'; let last = '';
+    way(K, a); way(K, b); let last = '';
     const out = K.result({ title: 'Difference', acts: false }), wide = K.wide(), swap = K.button('Swap the texts', () => { const x = a.v; a.set(b.v); b.set(x); }, { small: 1, icon: 'swap' }), copy = K.button('Copy the changes', () => K.copy(last), { small: 1, icon: 'copy' }), keys = K.h('p.tc-key', K.h('span', K.h('del', '\u2212 taken out')), K.h('span', K.h('ins', '+ new')));
     /* the words of a changed text: side 'a' = the old text with what was taken, 'b' = the new text with what came, nothing = both */
     const marks = (wa, wb, ops, side) => { const o = []; let i = 0, j = 0; for (const [t, n] of ops) { if (t === '=') { o.push((side === 'a' ? wa.slice(i, i + n) : wb.slice(j, j + n)).join('')); i += n; j += n; } else if (t === '-') { if (side !== 'b') o.push(K.h('del', wa.slice(i, i + n).join(''))); i += n; } else { if (side !== 'a') o.push(K.h('ins', wb.slice(j, j + n).join(''))); j += n; } } return o; };

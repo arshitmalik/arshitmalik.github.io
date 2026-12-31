@@ -19,6 +19,11 @@ export const sentencesOf = s => { const g = cutter('sentence'), o = []; if (!g) 
 export const pieces = (s, n = 40000) => { const o = []; let i = 0; while (i < s.length) { let j = Math.min(s.length, i + n); if (j < s.length) { let k = s.lastIndexOf('\n', j - 1); if (k < i + n / 2) k = Math.max(k, s.lastIndexOf(' ', j - 1)); if (k < i + n / 2) for (const c of '\u3002\u0964.,\uff0c\u3001') k = Math.max(k, s.lastIndexOf(c, j - 1)); if (k >= i) j = k + 1; if (j < s.length && (s.charCodeAt(j) & 0xfc00) === 0xdc00) j++; } o.push(s.slice(i, j)); i = j; } return o; };
 /* work on a text waits until the typing rests when the text is long, & a newer text ends an older run. f(old): old() says that this run is out of date */
 export const calm = (f, big = 30000) => { let turn = 0, t = 0; const run = () => { const n = ++turn; return f(() => n !== turn); }; return size => { clearTimeout(t); if (size > big) t = setTimeout(run, 260); else run(); }; };
+/* the direction of writing comes from the first letter, as with dir="auto". But for dir="auto" Chrome reads the whole box again for each of its lines: a million letters froze the page for 5 seconds.
+   code = always from left to right */
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+export const wayOf = s => { const m = /\p{L}/u.exec(s.slice(0, 2000)); return m && RTL.test(m[0]) ? 'rtl' : 'ltr'; };
+export const flow = (K, area, code) => { const i = area.input, put = () => { const d = code ? 'ltr' : wayOf(i.value); if (i.dir !== d) i.dir = d; }; put(); if (!code) { i.addEventListener('input', put); K.live(put); } return area; };
 /* the lines of a text, whatever the computer that wrote it */
 export const linesOf = s => s.split(/\r\n|\r|\n/);
 /* a short piece for a preview, cut between two signs */
@@ -38,7 +43,7 @@ export const box = (K, x = {}) => {
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /* the frame of a tool that turns one text into another: a box to type, the coloured result with the new text, & work that never blocks typing.
    x.work(text, old) gives { text, big, show, sub, rows, before, after } or a note { none: 'what is missing' }. K.setText fills the box */
-export const inOut = (K, x = {}) => { const text = K.area(x.label || 'Your text', { key: x.key || false, rows: x.rows || 7, place: x.place, code: x.code }), out = K.result({ title: x.title || 'Result', acts: false }), bx = box(K, { name: x.title || 'Result', file: x.file, code: x.code, more: [K.button('Use as my text', () => text.set(bx.text()), { small: 1, icon: 'swap' })] }); text.input.dir = 'auto'; K.setText = v => text.set(v);
+export const inOut = (K, x = {}) => { const text = K.area(x.label || 'Your text', { key: x.key || false, rows: x.rows || 7, place: x.place, code: x.code }), out = K.result({ title: x.title || 'Result', acts: false }), bx = box(K, { name: x.title || 'Result', file: x.file, code: x.code, more: [K.button('Use as my text', () => text.set(bx.text()), { small: 1, icon: 'swap' })] }); flow(K, text, x.code); K.setText = v => text.set(v);
   const open = K.button('Open a text file', () => K.choose('.txt,.md,.csv,.srt,.log,.html,.json,text/*', false, async f => { if (f.size > 6e6) return K.toast('This file is larger than 6 MB. Copy a part of it into the box'); text.set(await f.text()); }), { small: 1, icon: 'file' });
   const run = async old => { const s = text.v; if (!s) { out.empty(x.empty || 'Type or paste a text. The result appears at once.'); return; } if (s.length > 30000) { out.sub('Working'); await K.wait(20); if (old()) return; } const r = await x.work(s, old); if (!r || old()) return; if (r.none) { out.empty(r.none); return; } if (typeof r.big === 'number') out.big(r.big, r.show); else out.big(r.big == null ? '' : r.big); out.sub(r.sub || ''); out.rows(r.rows || []); out.body(r.before, r.text == null ? null : bx.put(r.text), r.after, r.text === '' ? K.note('Nothing is left of the text.') : null); };
   const go = calm(run); K.live(() => go(text.v.length)); return { text, out, bx, open }; };

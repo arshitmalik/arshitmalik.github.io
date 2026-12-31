@@ -1,5 +1,5 @@
 /* Repeats a text many times, with a new line, a space or an own sign between the copies */
-import { box, boxCss, signCount } from './_W_text.js';
+import { box, boxCss, signCount, flow } from './_W_text.js';
 const MOST = 2000000;
 /* o: sep (what stands between two copies), count (each copy gets its number in front). Stops before the result gets longer than MOST signs. Gives { text, done } */
 export const repeat = (s, n, o = {}) => { n = Math.max(0, Math.floor(n) || 0); if (!s || !n) return { text: '', done: 0 }; const sep = o.sep == null ? '\n' : o.sep; if (!o.count) { const fit = Math.max(1, Math.floor((MOST + sep.length) / (s.length + sep.length))), k = Math.min(n, fit); return { text: (s + sep).repeat(k - 1) + s, done: k }; } const P = []; let len = 0, i = 1; for (; i <= n; i++) { const p = i + '. ' + s; len += p.length + sep.length; if (len > MOST && i > 1) break; P.push(p); } return { text: P.join(sep), done: P.length }; };
@@ -21,7 +21,7 @@ export default {
   css: boxCss,
   example: K => { const f = k => K.fields.find(x => x.key === k); f('t').set('Happy birthday! \ud83c\udf82'); f('n').set(12); f('sep').set('\n'); f('count').set(1); },
   go(K) {
-    const text = K.area('Text to repeat', { key: 't', rows: 3, value: 'I will do my homework.' }), n = K.num('How often', { key: 'n', value: 10, slider: [1, 500, 1], whole: 1, min: 1, max: 100000 }), sep = K.pick('Between the copies', [['\n', 'New line'], [' ', 'Space'], ['', 'Nothing'], ['own', 'Own text']], { key: 'sep', chips: 1 }), own = K.text('Own text between the copies', { key: 'own', value: ', ' }), count = K.check('Number the copies', { key: 'count' }), out = K.result({ title: 'Result', acts: false }), bx = box(K, { name: 'The repeated text', file: 'repeated.txt' }); text.input.dir = 'auto';
+    const text = K.area('Text to repeat', { key: 't', rows: 3, value: 'I will do my homework.' }), n = K.num('How often', { key: 'n', value: 10, slider: [1, 500, 1], whole: 1, min: 1, max: 100000 }), sep = K.pick('Between the copies', [['\n', 'New line'], [' ', 'Space'], ['', 'Nothing'], ['own', 'Own text']], { key: 'sep', chips: 1 }), own = K.text('Own text between the copies', { key: 'own', value: ', ' }), count = K.check('Number the copies', { key: 'count' }), out = K.result({ title: 'Result', acts: false }), bx = box(K, { name: 'The repeated text', file: 'repeated.txt' }); flow(K, text);
     K.live(() => { own.hidden = sep.v !== 'own'; const s = text.v, k = Math.round(n.v); if (!s) { out.empty('Type the text to repeat.'); return; } if (!(k >= 1)) { out.empty('Type how often, from 1 to 100,000.'); return; } const r = repeat(s, k, { sep: sep.v === 'own' ? own.v : sep.v, count: count.v }); out.big(r.done, v => K.plural(Math.round(v), 'copy', 'copies')); out.sub(K.plural(r.text.length > 20000 ? r.text.length : signCount(r.text), 'sign') + (r.done < k ? '. Only ' + K.fmt(r.done) + ' of ' + K.fmt(k) + ' copies fit into 2 million signs.' : '')); out.body(bx.put(r.text)); });
     return [K.form(text, n, sep, own, count), out];
   }

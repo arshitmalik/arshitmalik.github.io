@@ -1,5 +1,6 @@
 /* What is new, in plain words. The newest version stands first. */
 export const NEWS = [
+  { v: '1.9.2', d: '1 January 2027', l: [['scale', 'Pay & tax, country by country', 'What is left of your pay in India, the USA, the UK, Canada, Ireland, New Zealand, Nigeria & the Philippines. VAT for 157 countries. More countries follow.', 'kit'], ['kit', 'More tools', 'Sign a PDF, turn & order its pages, read the text of a photo, a board for your tasks, a graph plotter & more units.', 'kit']] },
   { v: '1.9.1', d: '31 December 2026', l: [['team', 'People here', 'Small robots look out of the pocket, one for each person of the last 10 minutes. No name & no number of your device is sent. You can switch it off in the settings.'], ['kit', 'More tools', 'Invoice, CV, calendar, time zones, video to MP3, trim a video, scan a QR code & others.', 'kit']] },
   { v: '1.9.0', d: '31 December 2026', l: [
     ['kit', 'Tools', 'Calculators, photos, PDF, dates, units, text & more. They work on your device.', 'kit'], ['spark', 'A robot waits with you', 'It searches, reads, paints & dances while your answer is made. Tap it.'], ['pulse', 'Quick on small phones', 'The app starts sooner, & weak phones get still pictures instead of moving glass. You can choose it under Look.'],
