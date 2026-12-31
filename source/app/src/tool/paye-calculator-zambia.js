@@ -1,6 +1,6 @@
 /* What is left of a salary in Zambia: PAYE, NAPSA & NHIMA */
-import { bands, bandText, payTool, coin } from './_C_pay.js';
-import { r2, look, rest, nextBand, payRows, tab, css } from './_F_pay.js';
+import { bands, bandText, coin } from './_C_pay.js';
+import { r2, look, rest, nextBand, payRows, tab, page } from './_F_pay.js';
 const m = coin('K');
 /* all numbers of a year: the bands of a month, the pay up to which NAPSA counts, the tax credit for a disability a month */
 const Y = { 2026: { B: [[5100, 0], [7100, 20], [9200, 30], [Infinity, 37]], top: 37236, credit: 600 } };
@@ -12,8 +12,8 @@ export const calc = o => { const q = Y[o.y] || Y[2026], B = q.B, g = o.gross, w 
   return { net: g - x(tax + nap + nh + loan), cut: [['PAYE income tax', x(tax)], ['NAPSA (pension)', x(nap)], ['NHIMA (health)', x(nh)], ['Loan & others', x(loan)]], lost: x(tax + nh), L: t.L, Lname: 'How the PAYE of one month is worked out', steps: [['Pay of the month', w], ['PAYE counts all of it', w]], after: cr ? [['Tax of the bands', t.t], ['Less the credit for a disability', cr], ['PAYE of the month', tax]] : null, boss: g + x(nap + base * 0.01 + w * 0.005), bossText: 'Your pay, the same NAPSA again, 1 % for NHIMA & 0.5 % skills levy.', note: N.join(' ') }; };
 const S = look(calc), Q = Y[2026];
 export const tests = [[() => S.cut(5100, 'PAYE'), 0], [() => S.cut(7100, 'PAYE'), 400], [() => S.cut(9200, 'PAYE'), 1030], [() => S.cut(10000, 'PAYE'), 1326], [() => r2(S.run(100000 / 12).cut[0][1]), 9240], [() => r2(S.run(200000 / 12).cut[0][1]), 45512], [() => r2(S.run(100000 / 12, { zapd: 1 }).cut[0][1]), 2040], [() => r2(S.run(85200 / 12, { zapd: 1 }).cut[0][1]), 0], [() => S.cut(35000, 'NAPSA'), 1750], [() => S.cut(37236, 'NAPSA'), 1861.8], [() => S.cut(90000, 'NAPSA'), 1861.8], [() => S.cut(10000, 'NHIMA'), 100], [() => S.cut(10000, 'NHIMA', { basic: 6000 }), 60], [() => S.cut(10000, 'NHIMA', { old: 1 }), 0], [() => S.net(10000), 8074], [() => S.net(8000, { loan: 1e9 }), 0], [() => S.boss(10000), 10650], [() => calc({ gross: 0 }).net, 0]];
-export default payTool({
-  slug: 'paye-calculator-zambia', land: 'ZM', name: 'Zambia PAYE calculator', icon: 'K', sign: 'K', top: 6, h: 128, g: 24, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200, hours: 48, css,
+export default page({
+  slug: 'paye-calculator-zambia', land: 'ZM', name: 'Zambia PAYE calculator', icon: 'K', sign: 'K', top: 6, h: 128, g: 24, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200, hours: 48,
   title: 'PAYE calculator Zambia: net pay after NAPSA & NHIMA', desc: 'Your net salary in Zambia after PAYE, NAPSA & NHIMA, with the ZRA tax bands of 2026. See how near the next band is & what a raise really brings.', lead: 'What is left of your salary after PAYE, NAPSA & NHIMA?',
   words: 'zambia paye calculator zra net salary napsa nhima take home pay kwacha zmw payslip tax bands 2026 2027 malipilo umusonko', near: ['paye-calculator-tanzania', 'paye-calculator-kenya', 'salary-hike-calculator'],
   year: '2026', from: '2026-01-01', to: '2026-12-31', years: { 2026: { year: '2026', from: '2026-01-01', to: '2026-12-31' } }, after: 'These are the numbers of 2026. NAPSA gets a new limit every January, & the tax bands can change too. So your payslip can be a little different now.', checked: '2027-01-01', src: [['Parliament of Zambia: Income Tax (Amendment) Act', 'https://www.parliament.gov.zm/node/12097'], ['Government Gazette: the NAPSA limit for 2026', 'https://zambialii.org/akn/zm/officialGazette/government-gazette/2025-12-31/7861/eng@2025-12-31']],

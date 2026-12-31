@@ -29,7 +29,7 @@ export const pack = async o => 'z' + b64url(await pipe(utf(JSON.stringify(o)), n
 export const unpack = async s => { s = String(s || '').trim(); if (!s) return null; if (s[0] === '{') return JSON.parse(s); return s[0] === 'z' ? JSON.parse(unutf(await pipe(unb64(s.slice(1)), new DecompressionStream('deflate-raw')))) : null; };
 
 /* ---------- the state ---------- */
-export const VERSION = '1.9.5';
+export const VERSION = '1.9.6';
 export const DEF = () => ({ v: 1, chats: [], facts: [], gone: {}, as: [], set: { name: '', about: '', how: '', theme: 'auto', size: 17, model: 'auto', search: 1, voice: '', rate: 1, autoread: 0, mem: 1, showthink: 0, upd: 0, find: 1, trial: 0, nat: 0, next: 1, ping: 0, tint: '', face: '', strong: 0, st: {} }, own: [], cool: {}, use: {}, ok: {}, list: null, seen: {}, saved: 0, draft: {}, pr: [], apps: [], fset: {}, t: 0 });
 
 /* What comes from a file, a link, another tab, another device or another version can hold values of the wrong kind. One of them would stop the list, the saving or the start for good.

@@ -1,6 +1,6 @@
 /* What is left of a salary in Ethiopia: employment income tax (Proclamation 1395/2025) & the pension of private firms */
-import { bands, bandText, payTool, coin } from './_C_pay.js';
-import { look, rest, payRows, tab, css } from './_F_pay.js';
+import { bands, bandText, coin } from './_C_pay.js';
+import { look, rest, payRows, tab, page } from './_F_pay.js';
 const m = coin('ETB\u00a0');
 /* the bands of a month. OLD: until 7 July 2025 (Proclamation 979/2016), only for the comparison */
 const B = [[2000, 0], [4000, 15], [7000, 20], [10000, 25], [14000, 30], [Infinity, 35]], OLD = [[600, 0], [1650, 10], [3200, 15], [5250, 20], [7800, 25], [10900, 30], [Infinity, 35]];
@@ -11,8 +11,8 @@ export const calc = o => { const g = o.gross, w = g / 12, free = rest(o.free, w)
   return { net: g - Y(t.t + pen + loan), cut: [['Income tax', Y(t.t)], ['Pension (7 %)', Y(pen)], ['Savings, loan & others', Y(loan)]], lost: Y(t.t), L: t.L, Lname: 'How the income tax of one month is worked out', steps: [['Pay of the month', w], ...(free ? [['Less tax-free allowance', free]] : []), ['Taxable pay of the month', x]], boss: o.no ? undefined : g + Y(x * 0.11), bossText: 'Your pay & 11 % for your pension.', note: N.join(' ') }; };
 const S = look(calc);
 export const tests = [[() => S.cut(2000, 'Income'), 0], [() => S.cut(4000, 'Income'), 300], [() => S.cut(7000, 'Income'), 900], [() => S.cut(10000, 'Income'), 1650], [() => S.cut(14000, 'Income'), 2850], [() => S.cut(20000, 'Income'), 4950], [() => S.cut(50000, 'Income'), 15450], [() => bands(10000, OLD).t, 2045], [() => bands(10900, OLD).t, 2315], [() => S.cut(50000, 'Pension'), 3500], [() => S.net(50000), 31050], [() => S.cut(50000, 'Pension', { no: 1 }), 0], [() => S.cut(12000, 'Income', { free: 2000 }), 1650], [() => S.net(12000, { free: 2000 }), 9650], [() => S.boss(50000), 55500], [() => S.net(3000, { loan: 1e9 }), 0], [() => calc({ gross: 0 }).net, 0]];
-export default payTool({
-  slug: 'salary-tax-calculator-ethiopia', land: 'ET', name: 'Ethiopia salary tax calculator', icon: 'Br', sign: 'ETB\u00a0', top: 7, h: 98, g: 54, calc, per: ['m', 'y', 'w'], show: ['m', 'y'], raise: 12000, hours: 48, css,
+export default page({
+  slug: 'salary-tax-calculator-ethiopia', land: 'ET', name: 'Ethiopia salary tax calculator', icon: 'Br', sign: 'ETB\u00a0', top: 7, h: 98, g: 54, calc, per: ['m', 'y', 'w'], show: ['m', 'y'], raise: 12000, hours: 48,
   title: 'Salary tax calculator Ethiopia: income tax & pension', desc: 'Your net salary in Ethiopia after income tax & 7 % pension, with the new tax table of Proclamation 1395/2025. See how much less you pay than before.', lead: 'What is left of your salary after income tax & pension, with the new table?',
   words: 'ethiopia salary tax calculator income tax pension net salary birr etb new proclamation 1395 take home pay payslip 2018 2019 ec demoz yedemoz gibir tureta', near: ['paye-calculator-kenya', 'salary-tax-calculator-egypt', 'salary-hike-calculator'],
   year: 'since 8 July 2025 (Proclamation 1395/2025)', from: '2026-07-08', open: 1, checked: '2027-01-01', src: [['Ministry of Revenues: Proclamation 1395/2025', 'https://www.mor.gov.et/DomesticProclamations/1786970364007-582645424-pdf-%C3%A1%C2%8A%C2%A0%C3%A1%C2%8B%C2%8B%C3%A1%C2%8C%C2%85-%C3%A1%C2%89%C2%81%C3%A1%C2%8C%C2%A5%C3%A1%C2%88%C2%AD-1395-2017.pdf'], ['All tax proclamations', 'https://www.mor.gov.et/domestic-proclamations']],

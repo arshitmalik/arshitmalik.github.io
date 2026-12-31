@@ -1,6 +1,6 @@
 /* What is left of a salary in mainland Tanzania: PAYE & NSSF (or another fund) */
-import { bands, bandText, payTool, clampTo, coin } from './_C_pay.js';
-import { look, rest, starts, payRows, tab, css } from './_F_pay.js';
+import { bands, bandText, clampTo, coin } from './_C_pay.js';
+import { look, rest, starts, payRows, tab, page } from './_F_pay.js';
 const m = coin('TSh\u00a0', 'en-GB', 0);
 /* the bands of a month (Income Tax Act, First Schedule) */
 const B = [[270000, 0], [520000, 8], [760000, 20], [1000000, 25], [Infinity, 30]], FLAT = [[Infinity, 15]];
@@ -9,8 +9,8 @@ export const calc = o => { const g = o.gross, w = g / 12, p = clampTo(o.fund == 
   return { net: g - Y(t.t + f + loan), cut: [['PAYE income tax', Y(t.t)], [p === 10 ? 'NSSF' : 'Pension fund', Y(f)], ['Student loan & others', Y(loan)]], lost: Y(t.t), L: t.L, Lname: 'How the PAYE of one month is worked out', steps: [['Pay of the month', w], ...(o.away ? [] : [['Less your pension fund', f]]), ['Taxable pay of the month', x]], boss: p === 10 ? g * (1 + 0.1 + (o.small ? 0 : 0.035) + 0.005) : undefined, bossText: 'Your pay, 10 % for NSSF' + (o.small ? '' : ', 3.5 % skills levy (SDL)') + ' & 0.5 % for accidents at work (WCF).', note: save > 0.4 ? 'Your pension fund takes ' + m(f) + ' a month, but you feel only ' + m(f - save) + ' of it: it comes off before the tax, so your PAYE is ' + m(save) + ' smaller.' + (p === 10 ? ' Your employer adds ' + m(f) + ' more.' : '') : '' }; };
 const S = look(calc), from = starts(w => S.run(w).cut[0][1], 1e6);
 export const tests = [[() => bands(270000, B).t, 0], [() => bands(520000, B).t, 20000], [() => bands(760000, B).t, 68000], [() => bands(1000000, B).t, 128000], [() => bands(20e6 / 12, B).t * 12, 3936000], [() => S.cut(300000, 'PAYE'), 0], [() => S.cut(1000000, 'PAYE'), 103000], [() => S.cut(1000000, 'NSSF'), 100000], [() => S.net(1000000), 797000], [() => S.cut(1000000, 'PAYE', { fund: 0 }), 128000], [() => S.cut(1000000, 'Pension', { fund: 5 }), 50000], [() => S.cut(1000000, 'PAYE', { away: 1 }), 150000], [() => S.boss(1000000), 1140000], [() => S.boss(1000000, { small: 1 }), 1105000], [() => S.net(1000000, { loan: 90000 }), 707000], [() => S.net(200000, { loan: 9e9 }), 0], [() => calc({ gross: 0 }).net, 0]];
-export default payTool({
-  slug: 'paye-calculator-tanzania', land: 'TZ', name: 'Tanzania PAYE calculator', icon: 'TSh', sign: 'TSh\u00a0', dec: 0, top: 7, h: 196, g: 128, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200000, hours: 45, css,
+export default page({
+  slug: 'paye-calculator-tanzania', land: 'TZ', name: 'Tanzania PAYE calculator', icon: 'TSh', sign: 'TSh\u00a0', dec: 0, top: 7, h: 196, g: 128, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200000, hours: 45,
   title: 'PAYE calculator Tanzania 2026/27: net salary & NSSF', desc: 'Your take-home pay in Tanzania after PAYE & NSSF, with the TRA table for the mainland. Shows each step, the student loan & the cost for the employer.', lead: 'What is left of your salary after PAYE & NSSF? For mainland Tanzania.',
   words: 'tanzania paye calculator tra net salary nssf psssf heslb sdl take home pay shillings tzs payslip 2026 2027 kikokotoo cha mshahara kodi ya mshahara makato', near: ['paye-calculator-kenya', 'paye-calculator-uganda', 'salary-hike-calculator'],
   year: 'Income Tax Act with the Finance Act 2026', from: '2027-01-01', open: 1, checked: '2027-01-01', src: [['TRA: tax laws of the mainland', 'https://www.tra.go.tz/resource-center/8'], ['NSSF Act', 'https://www.nssf.go.tz/pages/acts']],

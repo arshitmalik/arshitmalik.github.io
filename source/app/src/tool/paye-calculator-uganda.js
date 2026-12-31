@@ -1,6 +1,6 @@
 /* What is left of a salary in Uganda: PAYE with the table of 1 July 2026 & NSSF. The tax year runs from July to June */
-import { bands, bandText, payTool, coin } from './_C_pay.js';
-import { look, rest, payRows, tab, css } from './_F_pay.js';
+import { bands, bandText, coin } from './_C_pay.js';
+import { look, rest, payRows, tab, page } from './_F_pay.js';
 const m = coin('UGX\u00a0', 'en-GB', 0);
 /* the bands of a month for each tax year (2026 = July 2026 to June 2027) */
 const Y = { 2025: { B: [[235000, 0], [335000, 10], [410000, 20], [1e7, 30], [Infinity, 40]] }, 2026: { B: [[335000, 0], [410000, 20], [485000, 25], [1e7, 30], [Infinity, 40]] } }, NOW = Y[2026].B, OLD = Y[2025].B;
@@ -11,8 +11,8 @@ export const calc = o => { const g = o.gross, w = g / 12, B = (Y[o.y] || Y[2026]
   return { net: g - x(t.t + nssf + loan), cut: [['PAYE income tax', x(t.t)], ['NSSF', x(nssf)], ['SACCO, loan & others', x(loan)]], lost: x(t.t), L: t.L, Lname: 'How the PAYE of one month is worked out', steps: [['Pay of the month', w], ['PAYE counts all of it', w]], boss: o.no ? undefined : g + x(w * 0.1), bossText: 'Your pay & 10 % for your NSSF account.', note: N.join(' ') }; };
 const S = look(calc);
 export const tests = [[() => S.cut(335000, 'PAYE'), 0], [() => S.cut(410000, 'PAYE'), 15000], [() => S.cut(485000, 'PAYE'), 33750], [() => S.cut(600000, 'PAYE'), 68250], [() => S.cut(1e7, 'PAYE'), 2888250], [() => S.cut(1.1e7, 'PAYE'), 3288250], [() => S.cut(235000, 'PAYE', { y: 2025 }), 0], [() => S.cut(335000, 'PAYE', { y: 2025 }), 10000], [() => S.cut(410000, 'PAYE', { y: 2025 }), 25000], [() => S.cut(485000, 'PAYE', { y: 2025 }), 47500], [() => S.cut(600000, 'PAYE', { y: 2025 }), 82000], [() => S.cut(600000, 'NSSF'), 30000], [() => S.cut(600000, 'NSSF', { no: 1 }), 0], [() => S.net(600000), 501750], [() => S.net(600000, { loan: 50000 }), 451750], [() => S.net(300000, { loan: 9e9 }), 0], [() => S.boss(600000), 660000], [() => calc({ gross: 0 }).net, 0]];
-export default payTool({
-  slug: 'paye-calculator-uganda', land: 'UG', name: 'Uganda PAYE calculator', icon: 'USh', sign: 'UGX\u00a0', dec: 0, top: 7, h: 6, g: 46, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200000, hours: 48, css,
+export default page({
+  slug: 'paye-calculator-uganda', land: 'UG', name: 'Uganda PAYE calculator', icon: 'USh', sign: 'UGX\u00a0', dec: 0, top: 7, h: 6, g: 46, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200000, hours: 48,
   title: 'PAYE calculator Uganda 2026/27: net pay after NSSF', desc: 'Your net salary in Uganda after PAYE & NSSF, with the new URA table of 1 July 2026. Shows every step & how much less tax you pay now.', lead: 'What is left of your salary after PAYE & NSSF, with the new table of July 2026?',
   words: 'uganda paye calculator ura net salary nssf take home pay shillings ugx payslip tax table 2026 2027 sacco omusaala', near: ['paye-calculator-kenya', 'paye-calculator-tanzania', 'salary-hike-calculator'],
   year: '2026/27 (July to June)', from: '2026-07-01', to: '2027-06-30', years: { 2025: { name: '2025/26', year: '2025/26 (July to June)', from: '2025-07-01', to: '2026-06-30' }, 2026: { name: '2026/27', year: '2026/27 (July to June)', from: '2026-07-01', to: '2027-06-30' } }, checked: '2027-01-01', src: [['URA: the new PAYE table', 'https://ura.go.ug/en/changes-to-paye-return-form-following-the-income-tax-amendment-act-2026/'], ['URA: it starts on 1 July 2026', 'https://ura.go.ug/en/effective-date-of-the-income-tax-amendment-act-2026-and-the-excise-duty-amendment-act-2026/'], ['NSSF Act', 'https://nssfug.org/site/assets/files/1501/nssf_act_cap_230.pdf']],

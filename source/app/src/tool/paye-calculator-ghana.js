@@ -1,6 +1,6 @@
 /* What is left of a salary in Ghana: PAYE with the bands of 1 September 2026 (Act 1178) & SSNIT */
-import { bands, bandText, payTool, clampTo, coin } from './_C_pay.js';
-import { r2, look, rest, starts, payRows, tab, css } from './_F_pay.js';
+import { bands, bandText, clampTo, coin } from './_C_pay.js';
+import { r2, look, rest, starts, payRows, tab, page } from './_F_pay.js';
 const m = coin('GH₵');
 /* the bands of a year. OLD: until 31 August 2026 (Act 1111), only for the comparison */
 const B = [[7056, 0], [8016, 5], [9216, 10], [44016, 17.5], [236016, 25], [600000, 30], [Infinity, 35]], OLD = [[5880, 0], [7200, 5], [8760, 10], [46760, 17.5], [238760, 25], [600000, 30], [Infinity, 35]], FLAT = [[Infinity, 25]];
@@ -13,8 +13,8 @@ export const calc = o => { const g = o.gross, w = g / 12, base = Math.min(Math.m
   return { net: g - Y(ss + t.t + loan), cut: [['PAYE income tax', Y(t.t)], ['Pension (SSNIT)', Y(ss)], ['Loan, union & others', Y(loan)]], lost: Y(t.t), L: t.L, Lname: 'How the PAYE of one month is worked out', steps: [['Pay of the month', w], ['Less SSNIT (5.5 %)', ss], ...(rel ? [['Less your reliefs', Math.min(rel, x0)]] : []), ['Taxable pay of the month', x]], boss: g + Y(base * 0.13), bossText: 'Your pay & 13 % for your pension: 8 % to SSNIT & 5 % into your second pension (tier 2).', note: N.join(' ') }; };
 const S = look(calc), from = starts(w => S.run(w).cut[0][1], 5000), kid = r2(S.cut(5000, 'PAYE') - S.cut(5000, 'PAYE', { kids: 1 }));
 export const tests = [[() => r2(bands(7056, B).t), 0], [() => r2(bands(8016, B).t), 48], [() => r2(bands(9216, B).t), 168], [() => r2(bands(44016, B).t), 6258], [() => r2(bands(236016, B).t), 54258], [() => r2(bands(600000, B).t), 163453.2], [() => r2(bands(50000, B).t), 7754], [() => r2(bands(50000, OLD).t), 7682], [() => r2(bands(238760, OLD).t), 54872], [() => S.cut(3000, 'Pension'), 165], [() => S.cut(3000, 'PAYE'), 375.73], [() => S.cut(69000, 'Pension'), 3795], [() => S.cut(90000, 'Pension'), 3795], [() => S.cut(70000, 'PAYE', { away: 1 }), 16551.25], [() => S.cut(3000, 'PAYE', { kids: 2 }), 358.23], [() => S.cut(3000, 'PAYE', { kids: 9 }), S.cut(3000, 'PAYE', { kids: 3 })], [() => S.cut(3000, 'PAYE', { wife: 1 }), 358.23], [() => S.cut(3000, 'PAYE', { old: 1 }), 353.85], [() => S.cut(3000, 'Pension', { free: 1000 }), 110], [() => S.net(600), 567], [() => S.boss(3000), 3390], [() => S.net(500, { loan: 9000 }), 0], [() => calc({ gross: 0 }).net, 0]];
-export default payTool({
-  slug: 'paye-calculator-ghana', land: 'GH', name: 'Ghana PAYE calculator', icon: 'GH₵', sign: 'GH₵', top: 7, h: 48, g: 352, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200, hours: 40, css,
+export default page({
+  slug: 'paye-calculator-ghana', land: 'GH', name: 'Ghana PAYE calculator', icon: 'GH₵', sign: 'GH₵', top: 7, h: 48, g: 352, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 1200, hours: 40,
   title: 'PAYE calculator Ghana 2026/27: net pay after SSNIT', desc: 'Your take-home pay in Ghana after GRA income tax (PAYE) & SSNIT, with the new tax bands of September 2026 & your reliefs for children, wife or husband.', lead: 'What is left of your salary after PAYE & SSNIT, with the new bands of 2026?',
   words: 'ghana paye calculator gra income tax ssnit tier 2 net salary take home pay cedis payslip tax relief 2026 2027 akatua', near: ['paye-calculator-nigeria', 'paye-calculator-kenya', 'salary-hike-calculator'],
   year: 'since 1 September 2026 (Act 1178)', from: '2027-01-01', open: 1, checked: '2027-01-01', src: [['GRA: Pay As You Earn', 'https://gra.gov.gh/domestic-tax/tax-types/paye/'], ['GRA: personal tax relief', 'https://gra.gov.gh/domestic-tax/personal-tax-relief/'], ['SSNIT: limits for 2026', 'https://www.ssnit.org.gh/wp-content/uploads/2026/01/Public-Notice-Min-Max-Insurable.pdf']],
