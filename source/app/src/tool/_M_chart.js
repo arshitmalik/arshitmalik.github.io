@@ -28,7 +28,7 @@ export const chart = K => {
   const find = e => { if (!o || !P) return; const r = room.getBoundingClientRect(), v = P.x0 + ((e.clientX - r.left) * W / r.width - P.L) / (W - P.L - P.R) * P.sx; let b = 0; for (let i = 1; i < o.x.length; i++) if (Math.abs(o.x[i] - v) < Math.abs(o.x[b] - v)) b = i; go(b); };
   room.addEventListener('pointerdown', find); room.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) find(e); });
   room.addEventListener('keydown', e => { const k = e.key, big = Math.max(1, Math.round(o.x.length / 10)), d = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'PageUp' ? big : k === 'PageDown' ? -big : 0; if (d) go(at + d); else if (k === 'Home') go(0); else if (k === 'End') go(1e9); else return; e.preventDefault(); });
-  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (o && room.clientWidth && Math.abs(room.clientWidth - W) > 1) paint(); }); ro.observe(room); K.stop(() => ro.disconnect()); }
+  if (typeof ResizeObserver === 'function') { /* the new drawing comes one frame later: a watcher must not change the size that it watches */ let f = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { if (o && room.clientWidth && Math.abs(room.clientWidth - W) > 1) paint(); }); }); ro.observe(room); K.stop(() => ro.disconnect()); }
   el.draw = x => { const n = o ? o.x.length : -1; o = x; if (x.at != null) at = x.at; else if (!moved || n !== x.x.length && at >= x.x.length) at = x.start == null ? x.x.length - 1 : x.start; room.setAttribute('aria-label', (x.label || 'Chart') + '. The arrow keys move along it'); paint(); return el; };
   el.go = go; return el;
 };
