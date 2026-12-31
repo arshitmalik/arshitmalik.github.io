@@ -1,0 +1,4 @@
+/* Builds only the tool pages:  node tools.mjs [slug ...] [--test]    (all of them without a name). The whole app: node build.mjs */
+import fs from 'fs'; import path from 'path'; import { pages } from './src/kit/page.mjs'; import { kitLibs } from './src/kit/libs.mjs';
+const TEST = process.argv.includes('--test'), i = process.argv.indexOf('--out'), OUT = path.resolve(i > 0 ? process.argv[i + 1] : TEST ? '../testsite/pocket-ai' : '../site/pocket-ai'), only = process.argv.slice(2).filter((a, k, L) => !a.startsWith('--') && L[k - 1] !== '--out'), VERSION = /VERSION = '([\d.]+)'/.exec(fs.readFileSync('src/core.js', 'utf8'))[1];
+await pages({ dir: 'src/tool', out: OUT, site: 'https://arshitmalik.github.io/pocket-ai/', version: VERSION, test: TEST, libs: await kitLibs(OUT), only: only.length ? only : null });

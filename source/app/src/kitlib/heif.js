@@ -1,0 +1,7 @@
+/* Opens HEIC & HEIF photos: libheif (LGPL-3.0) as WebAssembly, in an own file. The work runs in a helper thread, so the page stays alive */
+import make from '../../node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs';
+let lib = null;
+const run = u8 => { lib = lib || make(); const d = new lib.HeifDecoder(), L = d.decode(u8); if (!L || !L.length) throw new Error('no picture'); const im = L[0], w = im.get_width(), h = im.get_height(); return new Promise((ok, no) => im.display({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }, r => { for (const x of L) try { x.free(); } catch (e) {} r ? ok({ w, h, data: r.data, n: L.length }) : no(new Error('no picture')); })); };
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = async e => { try { const r = await run(new Uint8Array(e.data)); self.postMessage(r, [r.data.buffer]); } catch (x) { self.postMessage({ err: String(x && x.message || x) }); } };
+/* buf: the bytes of the file. Gives { w, h, data (RGBA), n (pictures in the file) } */
+export const decode = buf => new Promise((ok, no) => { const here = () => run(new Uint8Array(buf)).then(ok, no); let w; try { w = new Worker(import.meta.url, { type: 'module' }); } catch (e) { return here(); } w.onmessage = e => { w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data); }; w.onerror = () => { w.terminate(); here(); }; w.postMessage(buf); });

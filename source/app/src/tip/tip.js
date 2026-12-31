@@ -1,7 +1,6 @@
 /* The tip button "Bribe the robot": the big glass button, the chai glass in the pocket, its speech bubble & the card with the QR code.
    Nothing here blocks the app or sends anything: the page cannot see a payment, & its small counters stay on this device. */
 import { h } from '../core.js';
-import { studio } from './shade.js';
 import { UPI, APP, TEXT, N } from './codes.js';
 import { distances, shapes } from './maps.js';
 import { confetti, flying } from './confetti.js';
@@ -19,8 +18,10 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchP
 const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 /* ---------- one clock for everything that moves ---------- */
+/* the glass program is a file of its own & comes only to devices that can move it */
+let studio = null, glass = null; const fetchGlass = () => glass = glass || import(/* @vite-ignore */ new URL('lib/' + __LIBS__.glass, location.href).href).then(m => { studio = m.studio; wakeAll(); }, () => { setTimeout(() => { glass = null; }, 20000); });
 let S = null, tried = false, raf = 0, scale = 1, gaps = []; const L = new Set(), T0 = 20 + Math.random() * 380, secs = t => window.__tipfix || (T0 + t / 1000) % 3000;
-let built = 0; const room = () => { if (few()) return null; if (S && S.lost && built < 5) { S = null; tried = false; } if (!tried) { tried = true; built++; try { S = studio(); } catch (e) { S = null; } } return S && !S.lost ? S : null; };      /* phones take the drawing room back in the background: then it is built again */
+let built = 0; const room = () => { if (few()) return null; if (!studio) { fetchGlass(); return null; } if (S && S.lost && built < 5) { S = null; tried = false; } if (!tried) { tried = true; built++; try { S = studio(); } catch (e) { S = null; } } return S && !S.lost ? S : null; };      /* phones take the drawing room back in the background: then it is built again */
 const dpr = most => Math.min(devicePixelRatio || 1, most || 3) * scale;
 const beat = t => {
   raf = 0; let busy = false; for (const v of [...L]) {
@@ -29,7 +30,8 @@ const beat = t => {
     try { if (v.frame(t, Math.min(.05, real / 1000)) === false) { L.delete(v); v.last = 0; } else busy = true; } catch (e) { L.delete(v); console.warn(e); v.fail && v.fail(); } }
   if (busy && !document.hidden) raf = requestAnimationFrame(beat);
 };
-onChange(f => { if (f) { for (const v of [...L]) { L.delete(v); v.fail && v.fail(); } } else for (const e of document.querySelectorAll('.bribe,.tipcup')) if (e._v) run(e._v); });
+const wakeAll = () => { for (const e of document.querySelectorAll('.bribe,.tipcup')) if (e._v) { e._v.touch = performance.now(); run(e._v); } };
+onChange(f => { if (f) { for (const v of [...L]) { L.delete(v); v.fail && v.fail(); } } else wakeAll(); });
 const run = v => { if (!room()) return v.fail && v.fail(); v.last = 0; L.add(v); if (!raf && !document.hidden) raf = requestAnimationFrame(beat); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && L.size && !raf) { for (const v of L) v.last = 0; raf = requestAnimationFrame(beat); } });
 const watch = typeof IntersectionObserver === 'function' ? new IntersectionObserver(E => { for (const e of E) if (e.target._v) { e.target._v.off = !e.isIntersecting; if (e.isIntersecting && L.has(e.target._v) && !raf) raf = requestAnimationFrame(beat); } }) : null;
@@ -140,7 +142,7 @@ export const open = (o = {}) => {
   const turn = k => { way = k; paintTray(); choose(pick[k]); at(plate, { n: 22, up: 420, kinds: k === 'pal' ? ['heart', 'star'] : ['drop', 'rupee'] }); };
   const head = h('div.tchead', h('div', h('h2', W.CARD.h), h('p', W.CARD.p)), h('button.tcx', { type: 'button', 'aria-label': 'Close', onclick: () => close(), html: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" fill="none"/></svg>' })), scroll = h('div.tcscroll', plate, tray), box = h('div.tipcard', silk, head, scroll, chai, note), root = h('div.tipveil', { role: 'dialog', 'aria-modal': 'true', 'aria-label': LABEL, onclick: e => { if (e.target === root) close(); } }, box);
   const keys = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Tab') { const F = [...root.querySelectorAll('button')].filter(x => x.offsetWidth && x.tabIndex >= 0); if (!F.length) return; const i = F.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === F.length - 1) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus(); } } };
-  const close = () => { if (gone) return; gone = true; card = null; if (tall) html.style.overflow = held; removeEventListener('keydown', keys, true); document.removeEventListener('visibilitychange', seen); clearTimeout(making); for (const k in shots) if (shots[k]) URL.revokeObjectURL(shots[k].url); root.classList.add('shut'); setTimeout(() => root.remove(), still() ? 0 : 240); if (root.contains(document.activeElement)) document.activeElement.blur(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); o.closed && o.closed(done); };
+  let held1 = null; const close = () => { if (gone) return; gone = true; card = null; if (held1) held1(); if (tall) html.style.overflow = held; removeEventListener('keydown', keys, true); document.removeEventListener('visibilitychange', seen); clearTimeout(making); for (const k in shots) if (shots[k]) URL.revokeObjectURL(shots[k].url); root.classList.add('shut'); setTimeout(() => root.remove(), still() ? 0 : 240); if (root.contains(document.activeElement)) document.activeElement.blur(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); o.closed && o.closed(done); };
   /* the picture for the gallery is painted in advance: sharing must follow the tap at once */
   const paint = () => { clearTimeout(making); const k = code; if (shots[k]) { shot.src = shots[k].url; return; } shot.removeAttribute('src'); making = setTimeout(async () => { try { const s = await poster(k); if (gone) { s && URL.revokeObjectURL(s.url); return; } shots[k] = s; if (k === code && s) shot.src = s.url; } catch (e) { console.warn(e); } }, 900); };
   const choose = k => {
@@ -159,7 +161,7 @@ export const open = (o = {}) => {
   let away = 0; const seen = () => { if (document.hidden) { away = Date.now(); return; } if (gone || done || !away || Date.now() - away < 6000) return; away = 0; scroll.scrollTo({ top: Math.max(0, paidB.offsetTop + tray.offsetTop - scroll.clientHeight + 90), behavior: still() ? 'auto' : 'smooth' }); paidB.classList.add('wave'); say(M().back); }; document.addEventListener('visibilitychange', seen);
   if (o.from) { const [x, y] = o.from; root.style.setProperty('--ox', x + 'px'); root.style.setProperty('--oy', y + 'px'); }
   const html = document.documentElement, held = html.style.overflow, tall = html.scrollHeight > innerHeight + 2; if (tall) html.style.overflow = 'hidden'; paintTray();
-  L0.append(root); box.style.transformOrigin = o.from ? (o.from[0] - box.offsetLeft) + 'px ' + (o.from[1] - box.offsetTop) + 'px' : '50% 60%'; root.classList.add('in'); addEventListener('keydown', keys, true); head.lastChild.focus({ preventScroll: true }); choose(pick[way]); logo().then(() => run(Q)).catch(() => run(Q)); for (const v of [V1, V2]) run(v); if (!room()) { V1.fail(); V2.fail(); }
+  L0.append(root); if (o.hold) held1 = o.hold(root, () => close()); box.style.transformOrigin = o.from ? (o.from[0] - box.offsetLeft) + 'px ' + (o.from[1] - box.offsetTop) + 'px' : '50% 60%'; root.classList.add('in'); addEventListener('keydown', keys, true); head.lastChild.focus({ preventScroll: true }); choose(pick[way]); logo().then(() => run(Q)).catch(() => run(Q)); for (const v of [V1, V2]) run(v); if (!room()) { V1.fail(); V2.fail(); }
   setTimeout(() => { if (gone) return; const r = plate.getBoundingClientRect(), f = { x: o.from ? o.from[0] : r.left + r.width / 2, y: o.from ? o.from[1] : r.top, n: 84, up: 760, wide: 2.2 }; confetti(way === 'pal' ? { ...f, kinds: ['drop', 'strip', 'strip', 'star', 'heart', 'drop'] } : f); }, still() ? 0 : 190);
   card = { root, box, close, choose, turn, stamp, get way() { return way; }, get key() { return code; }, get pick() { return pick[way]; }, get shot() { return shots[code]; }, get done() { return done; }, Q }; return card;
 };

@@ -3,7 +3,8 @@
 import { via, WEB } from '../door.js';
 import { env } from '../net.js';
 const HF = 'https://huggingface.co/', BOX = 'pocket-phone', NOTE = 'pocketai.phone', PART = 8 << 20;
-const LIB = () => new URL('lib/', location.href).href;
+/* the tools lie one folder deeper */
+const LIB = () => new URL((/\/tools\/[^/]*$/.test(location.pathname) ? '../' : '') + 'lib/', location.href).href;
 export const VOICES = [['F1', 'Asha', 'woman, clear & friendly'], ['F2', 'Meera', 'woman, soft'], ['F3', 'Tara', 'woman, lively'], ['F4', 'Noor', 'woman, calm'], ['F5', 'Lila', 'woman, warm'], ['M1', 'Kabir', 'man, clear'], ['M2', 'Dev', 'man, deep'], ['M3', 'Rohan', 'man, lively'], ['M4', 'Omar', 'man, calm'], ['M5', 'Leo', 'man, warm']];
 /* exact versions, so nobody can change a file later. Sizes in bytes */
 export const SETS = {
@@ -44,7 +45,7 @@ export const get = async (k, on = () => {}, sig) => {
 };
 /* after a new version: helpers with an old fingerprint & models of an old revision are thrown away, so that they take no room */
 export const tidy = async () => { try {
-  const a = await caches.open('pocket-ai'), keep = Object.values(__LIBS__).concat(ORT + '.mjs', ORT + '.wasm'); for (const r of await a.keys()) { const m = /\/lib\/((?:phone|film|show3d|ort)-[^/?]+)$/.exec(r.url); if (m && !keep.includes(m[1])) await a.delete(r); }
+  const a = await caches.open('pocket-ai'), keep = Object.values(__LIBS__).concat(ORT + '.mjs', ORT + '.wasm'); for (const r of await a.keys()) { const m = /\/lib\/((?:phone|film|show3d|desk|talk|ort)-[^/?]+)$/.exec(r.url); if (m && !keep.includes(m[1])) await a.delete(r); }
   if (!await caches.has(BOX)) return; const c = await caches.open(BOX), good = Object.values(SETS).flatMap(s => s.f.map(([f]) => urlOf(s, f))); for (const r of await c.keys()) if (!good.some(u => r.url === u || r.url.startsWith(u + '?part='))) await c.delete(r);
 } catch (e) {} };
 /* what lies in the box? */

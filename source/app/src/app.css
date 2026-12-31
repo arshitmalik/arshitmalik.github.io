@@ -1,0 +1,3 @@
+/* everything the app looks like. The last file wins: motion.css holds the depth & the soft motion */
+@import "./style.css";
+@import "./motion.css";

@@ -27,7 +27,7 @@ const sites = () => { const m = /^([\w-]+)\.github\.io$/.exec(location.hostname)
 const siteList = async S => { let best = null, answered = false; for (const u of sites()) try { const L = JSON.parse(await getJson(u, 8000, { text: 1, raw: 1, headers: {}, fresh: 1 })); answered = true; if (L && L.v && L.n && (!best || L.n > best.n)) best = L; if (best && !best.robot) break; } catch (e) {} if (!answered) return ''; if (!best) return 'same'; const old = S.list, isNew = !old || old.n < best.n; if (old && old.n > best.n) return 'same'; S.list = { n: best.n, d: best.d, msg: best.msg || '', run: best.run || null, raw: JSON.stringify(best), own: 1, got: Date.now() }; if (isNew) { apply(best); mine(S, best); } return isNew ? 'new' : 'same'; };
 export const refreshList = async (S, force) => {
   if (WEB) { const r = await siteList(S); if (r) return r; }   // a very small file, so it is read at every start
-  if (S.list && !force && Date.now() - (S.list.got || 0) < 2e7) return 'same';
+  if (S.list && !force && Math.abs(Date.now() - (S.list.got || 0)) < 2e7) return 'same';
   for (const u of URLS) { if (!/^https/.test(u) && !env.test) continue; try { const j = JSON.parse(await getJson(env.test ? 'list' : u, 8000, { text: 1 })), raw = typeof j.list === 'string' ? j.list : ''; if (!raw || !verify(raw, j.sig)) continue; const L = JSON.parse(raw); if (S.list && S.list.n > L.n) return 'same'; const isNew = !S.list || S.list.n !== L.n; S.list = { n: L.n, d: L.d, msg: L.msg || '', raw, sig: j.sig, got: Date.now() }; if (isNew) { apply(L); mine(S, L); } return isNew ? 'new' : 'same'; } catch (e) {} }
   return 'none';
 };

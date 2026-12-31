@@ -22,7 +22,7 @@ export const HOSTS = {
 const EVERY = [
   { id: 'super',  trial: 1, n: 'Nemotron 3.5 Super', by: 'NVIDIA', h: 'kilo', m: 'nvidia/nemotron-3.5-super-vl:free', size: '120B', see: 1, tk: 1, g: 'best', d: 'The strongest all-rounder: study, reasoning & long texts', q: 20, qn: 20, s: 3.9 },
   { id: 'ultra',  trial: 1, n: 'Nemotron 3 Ultra', by: 'NVIDIA', h: 'kilo', m: 'nvidia/nemotron-3-ultra-550b-a55b:free', size: '550B', tk: 1, g: 'best', d: 'The largest one of NVIDIA. Often silent' },
-  { id: 'int4',   n: 'INTELLECT-4', by: 'Prime Intellect', h: 'kilo', m: 'prime-intellect/intellect-4:free', size: '284B', tk: 2, g: 'best', d: 'Largest model here, good at code. Often busy', q: 16, qn: 16, s: 3 },
+  { id: 'int4',   n: 'INTELLECT-4', by: 'Prime Intellect', h: 'kilo', m: 'prime-intellect/intellect-4:free', size: '284B', tk: 2, g: 'best', d: 'A very large model, good at code. Often busy', q: 16, qn: 16, s: 3 },
   { id: 'part',   n: 'Particle 1', by: 'Particle AI', h: 'kilo', m: 'particle-ai/particle-1:free', size: '', see: 1, tk: 2, g: 'best', d: 'Science questions & photos. Often busy', q: 14, qn: 14, s: 5.5 },
   { id: 'step',   n: 'Step 3.7 Flash', by: 'StepFun', h: 'step', m: 'step', size: '', tk: 1, g: 'best', d: 'Careful reasoning, from the maker\u2019s own demo', q: 19, qn: 19, s: 7.1 },
   { id: 'glyph',  n: 'Glyph Cluster', by: 'unnamed maker', h: 'kilo', m: 'stealth/glyph-cluster', size: '', tk: 2, g: 'best', d: 'Careful reasoning. The maker is not public', q: 20, qn: 20, s: 16.8 },

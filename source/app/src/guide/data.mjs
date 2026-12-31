@@ -8,7 +8,7 @@ export const SETTINGS = [
     ['page', 'text or list', 'Up to 3 web addresses that the AI must read first.', 'https://en.wikipedia.org/wiki/Monsoon'],
     ['search', 'yes, auto or text', '<b>Yes</b>: the AI reads fresh web pages first & names its sources. <b>auto</b>: only when the question needs it. A text: these exact search words.', true]] },
   { h: 'A chat over several calls', r: [
-    ['memory', 'text', 'A name for the chat. Every call with the same name continues it. The shortcut keeps the last 40 messages of 8 such chats on your device.', 'my chat'],
+    ['memory', 'text', 'A name for the chat. Every call with the same name continues it. The shortcut keeps the last 40 messages (at most 24,000 letters) of 8 such chats on your device.', 'my chat'],
     ['forget', 'yes or no', 'Starts the chat of this name afresh.', true],
     ['messages', 'list or text', 'Instead of <b>memory</b>, you can carry the chat yourself: give back <b>chat</b> or <b>messages</b> from the last result. A list in the OpenAI form (role & content) works too.', null]] },
   { h: 'Which model answers', r: [

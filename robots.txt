@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arshitmalik.github.io/pocket-ai/sitemap.xml

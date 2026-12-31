@@ -2,6 +2,7 @@
 import { HOSTS, MODELS, HORDE_NO, HORDE_OK, HORDE_NAME, TRIAL, TRY } from './models.js';
 import { sleep } from './core.js';
 import { via } from './door.js';
+import { nano, askNano } from './nano.js';
 
 export const env = { S: null, test: '', extra: [], named: [], trials: false };                       // S = the app's state; test = address of a fake service while testing
 const hostUrl = (h, p = '') => env.test ? env.test + '/' + h + p : HOSTS[h] ? HOSTS[h].u + p : '';
@@ -10,14 +11,15 @@ const err = (code, msg, more) => Object.assign(new Error(msg || code), { code },
 
 /* ---------- all models: built in + own + live ---------- */
 /* trials = the app shows the models that are only for trying out. The API uses one only when somebody names it */
-export const all = () => [...MODELS.filter(m => HOSTS[m.h]), ...(env.trials ? TRIAL.filter(t => HOSTS[t.h] && !MODELS.includes(t) && !env.named.includes(t)) : []), ...env.named, ...env.extra, ...((env.S && env.S.own) || []).map(o => ({ id: 'own:' + o.id, n: o.n || o.m, by: 'your own service', h: 'own:' + o.id, m: o.m, size: '', tk: o.tk || 0, see: o.see || 0, g: 'own', d: o.u.replace(/^https?:\/\//, '').split('/')[0] }))];
+const NANO = { id: 'nano', n: 'Gemini Nano', by: 'Google, in Chrome', h: 'nano', m: 'gemini-nano', size: '', g: 'own', d: 'Chrome\u2019s own small model. Works without internet, & nothing leaves this computer. Good for simple texts' };
+export const all = () => [...MODELS.filter(m => HOSTS[m.h]), ...(nano.state === 'here' ? [NANO] : []), ...(env.trials ? TRIAL.filter(t => HOSTS[t.h] && !MODELS.includes(t) && !env.named.includes(t)) : []), ...env.named, ...env.extra, ...((env.S && env.S.own) || []).map(o => ({ id: 'own:' + o.id, n: o.n || o.m, by: 'your own service', h: 'own:' + o.id, m: o.m, size: '', tk: o.tk || 0, see: o.see || 0, g: 'own', d: o.u.replace(/^https?:\/\//, '').split('/')[0] }))];
 export const byId = id => all().find(m => m.id === id);
 export const label = m => m.n + (m.size ? ' ' + m.size : '');
-const hostOf = m => m.h.startsWith('own:') ? (() => { const o = env.S.own.find(x => 'own:' + x.id === m.h); return { n: o.n || 'Own service', u: o.u, h: o.k ? { Authorization: 'Bearer ' + o.k } : {}, tk: 'or', own: 1 }; })() : HOSTS[m.h];
+const hostOf = m => m.h === 'nano' ? { n: 'This computer', log: 'Nothing leaves this computer', max: 9000, slow: 1 } : m.h.startsWith('own:') ? (() => { const o = env.S.own.find(x => 'own:' + x.id === m.h); return { n: o.n || 'Own service', u: o.u, h: o.k ? { Authorization: 'Bearer ' + o.k } : {}, tk: 'or', own: 1 }; })() : HOSTS[m.h];
 export const host = hostOf;
 
 /* ---------- limits & rests ---------- */
-const used = h => { const S = env.S, H = HOSTS[h]; if (!H || !H.lim) return 0; const w = H.lim[1]; const a = (S.use[h] = (S.use[h] || []).filter(t => T() - t < w)); return a.length; };
+const used = h => { const S = env.S, H = HOSTS[h]; if (!H || !H.lim) return 0; const w = H.lim[1]; /* a stamp from the future (the clock of the phone was wrong for a while) does not count */ const a = (S.use[h] = (S.use[h] || []).filter(t => T() - t < w && t < T() + 5000)); return a.length; };
 export const resting = m => { const S = env.S, c = Math.max(S.cool[m.id] || 0, S.cool['@' + m.h] || 0); if (c > T()) return c - T(); const H = HOSTS[m.h]; if (H && H.lim && used(m.h) >= H.lim[0]) return Math.max(1000, H.lim[1] - (T() - S.use[m.h][0])); return 0; };
 const note = (m, ok, why, ms) => { env.S.ok[m.id] = { t: T(), r: ok ? 1 : 0, w: why || '', ms: ms || 0 }; if (ok) { delete env.S.cool[m.id]; delete env.S.cool['@' + m.h]; } };
 
@@ -37,8 +39,8 @@ const lastPics = (ms, n) => { let left = n; const o = ms.slice(); for (let i = o
 /* ---------- reading an answer while it arrives ---------- */
 async function* lines(body) { const r = body.getReader(), d = new TextDecoder(); let b = ''; try { for (;;) { const { done, value } = await r.read(); if (done) break; b += d.decode(value, { stream: true }); let i; while ((i = b.indexOf('\n')) >= 0) { yield b.slice(0, i).replace(/\r$/, ''); b = b.slice(i + 1); } } b += d.decode(); if (b) yield b; } finally { r.releaseLock && r.releaseLock(); } }
 /* some models write their thinking between <think> tags */
-export const cutThink = s => { let t = '', x = s; const m = /^\s*<(think|thinking|reasoning)>/i.exec(s); if (m) { const e = s.search(new RegExp('</' + m[1] + '>', 'i')); if (e < 0) return { think: s.slice(m[0].length), text: '' }; t = s.slice(m[0].length, e); x = s.slice(e).replace(/^<\/[a-z]+>\s*/i, ''); } else { const e = /<\/(think|thinking)>/i.exec(s); if (e && e.index < s.length) { t = s.slice(0, e.index); x = s.slice(e.index + e[0].length).replace(/^\s+/, ''); } } return { think: t.trim(), text: x }; };
-const limitText = s => s.length < 420 && /(free|daily|monthly|hourly) (limit|quota|allowance)|rate.?limit|too many requests|insufficient_quota|temporarily busy across/i.test(s);
+export const cutThink = s => { let t = '', x = s; const m = /^\s*<(think|thinking|reasoning)>/i.exec(s); if (m) { const e = s.search(new RegExp('</' + m[1] + '>', 'i')); if (e < 0) return { think: s.slice(m[0].length), text: '' }; t = s.slice(m[0].length, e); x = s.slice(e).replace(/^<\/[a-z]+>\s*/i, ''); } else { const e = /<\/(think|thinking)>/i.exec(s); if (e && !/<think(ing)?>/i.test(s.slice(0, e.index))) { t = s.slice(0, e.index); x = s.slice(e.index + e[0].length).replace(/^\s+/, ''); } } return { think: t.trim(), text: x }; };
+const limitText = s => s.length < 300 && /\b(you|you've|we|your (account|key|ip|plan))\b[^.]{0,60}\b(reached|exceeded|hit|used up|ran out|run out)\b[^.]{0,40}\b(limit|quota|allowance|credits?)\b|\b(limit|quota) (was |is |has been )?(reached|exceeded)\b|rate.?limit(ed)? (exceeded|reached|error)|^\W*(error\W*)?(429\W*)?too many requests|insufficient_quota|temporarily busy across/i.test(s);
 
 /* some services pack a used-up limit into another error: Kilo sent 422 with "Key limit exceeded (daily limit) ... resets 2026-12-29T00:00:00.000Z" */
 const usedUp = s => /limit exceeded|exceeded (your|the) [a-z ]{0,20}(limit|quota)|quota exceeded|daily limit|rate.?limit(ed)?\b|too many requests/i.test(s);
@@ -56,7 +58,8 @@ export const request = async (m, msgs, o) => {
   const H = hostOf(m), t0 = T(), S = env.S; if (!H) throw err('gone'); const hasPic = msgs.some(x => typeof x.content !== 'string' && x.content.some(y => y.type === 'image_url'));
   let ms = hasPic && m.see ? lastPics(msgs, m.h === 'ovh' ? 1 : 4) : noPics(msgs); if (H.max) ms = fit(ms, H.max);
   if (H.chars) { ms = o.mini ? [{ role: 'system', content: o.mini }].concat(ms.slice(ms[0].role === 'system' ? 1 : 0)) : ms; if (ms.reduce((a, x) => a + size(x), 0) > H.chars) { ms = [ms[0], ms[ms.length - 1]]; if (o.whole !== false && msgs.length > 3 || ms.reduce((a, x) => a + size(x), 0) > H.chars) throw err('long', 'too long for this service'); } }
-  (S.use[m.h] = S.use[m.h] || []).push(T()); const on = o.on || {}; on.start && on.start(m);
+  if (m.h === 'nano') { const x = await askNano(o.mini ? [{ role: 'system', content: o.mini.replace(/ For fresh facts[^:]*: SEARCH: 2-6 English words/, '') }].concat(ms.slice(ms[0].role === 'system' ? 1 : 0)) : ms, o); return done(m, x, '', 'gemini-nano', 'stop', t0); }
+  if (HOSTS[m.h] && HOSTS[m.h].lim) (S.use[m.h] = S.use[m.h] || []).push(T()); else delete S.use[m.h]; const on = o.on || {}; on.start && on.start(m);
   if (H.g) return gradio(m, H, ms, o, t0);
   const body = { model: m.m, messages: ms, max_tokens: Math.min(o.max || 6000, H.out || 1e6), temperature: o.temp == null ? 0.6 : o.temp, stream: !globalThis.PAI_SYNC };
   if (H.tk === 'or' && m.tk === 1) { if (!o.think) body.reasoning = { enabled: false }; else if (H.own) body.reasoning = { enabled: true }; } if (H.tk === 'effort') body.reasoning_effort = o.think && m.tk ? 'medium' : 'none'; if (H.own && m.tk !== 1) delete body.reasoning;
@@ -123,7 +126,7 @@ export const run = (cands, msgs, o) => new Promise((ok, no) => {
       if (lead === x) { if (x.text.trim().length > 60) return end(ok, { text: x.text, think: x.think, id: c.m.m, fin: 'cut', m: c.m, sec: (T() - x.t) / 1000, tried }); lead = null; } next();
     });
   };
-  const tick = setInterval(() => { if (over || lead) return; const pace = Math.max(0.3, Math.pow(0.75, live.size - 1)), quiet = [...live.values()].every(x => T() - x.ink > hedge * pace * (hostOf(x.c.m).slow ? 3 : 1)); if (quiet && i < q.length) next(); }, 250);
+  const tick = setInterval(() => { /* the writer fell silent in the middle: end it, the rest of the code keeps what it wrote or asks the next model */ if (!over && lead && T() - lead.ink > (o.stall || 45000) * (hostOf(lead.c.m).slow ? 3 : 1)) lead.a.abort('time'); if (over || lead) return; const pace = Math.max(0.3, Math.pow(0.75, live.size - 1)), quiet = [...live.values()].every(x => T() - x.ink > hedge * pace * (hostOf(x.c.m).slow ? 3 : 1)); if (quiet && i < q.length) next(); }, 250);
   if (o.signal) { if (o.signal.aborted) return end(no, err('stop')); o.signal.addEventListener('abort', () => { const x = lead || [...live.values()].find(y => y.text); if (x && x.text.trim()) { lead = x; for (const [b] of live) b.abort('won'); end(ok, { text: x.text, think: x.think, id: x.c.m.m, fin: 'stop', stopped: 1, m: x.c.m, sec: (T() - x.t) / 1000, tried }); } else end(no, err('stop')); }, { once: true }); }
   next();
 });
@@ -137,7 +140,7 @@ export const live = async () => {
   const add = [], S = env.S;
   await Promise.allSettled([(async () => {
     const j = await getJson(HOSTS.kilo.list, 12000), ids = new Set(); for (const x of j.data || []) { ids.add(x.id); if (!x.isFree) continue; const k = MODELS.concat(env.named, TRIAL).find(m => m.h === 'kilo' && m.m === x.id), only = TRY.test(x.description || ''); if (k) { k.train = !!x.mayTrainOnYourPrompts; /* its owner allows it only for trials now: it gets the tag & leaves Auto */ if (only && !k.trial) { if (env.trials) k.trial = 1; else k.out = true; } continue; } if (only && !env.trials) continue; if (/toolcall|guard|embed|~/i.test(x.id) || (S.gone404 && T() - (S.gone404['k:' + x.id] || 0) < 864e5)) continue; const im = ((x.architecture || {}).input_modalities || []).includes('image'); add.push({ id: 'k:' + x.id, n: String(x.name || x.id).replace(/^[^:]+:\s*/, '').replace(/\s*\(free\)/i, ''), by: String(x.name || '').includes(':') ? x.name.split(':')[0] : x.id.split('/')[0], h: 'kilo', m: x.id, size: '', see: im ? 1 : 0, tk: 2, g: 'new', d: 'New on Kilo\u2019s free list', train: !!x.mayTrainOnYourPrompts, trial: only ? 1 : undefined }); }
-    for (const m of MODELS.concat(TRIAL.filter(t => !MODELS.includes(t)))) if (m.h === 'kilo' && !/^kilo-auto|^openrouter/.test(m.m)) m.off = !!m.out || !ids.has(m.m);
+    /* an empty or broken list (an error text with the mark 200) says nothing about the models */ if (ids.size > 3) for (const m of MODELS.concat(TRIAL.filter(t => !MODELS.includes(t)))) if (m.h === 'kilo' && !/^kilo-auto|^openrouter/.test(m.m)) m.off = !!m.out || !ids.has(m.m);
   })(), (async () => {
     const j = await getJson(HOSTS.horde.list, 12000); const seen = new Set();
     for (const x of j.sort((a, b) => (b.performance || 0) * (b.count || 1) - (a.performance || 0) * (a.count || 1))) { if (HORDE_NO.test(x.name) || !HORDE_OK.test(x.name) || !x.count) continue; const n = HORDE_NAME(x.name); if (seen.has(n)) continue; seen.add(n); add.push({ id: 'hd:' + x.name, n, by: 'volunteers', h: 'horde', m: x.name, size: '', tk: 0, g: 'horde', eta: x.eta || 0, d: x.count + (x.count > 1 ? ' volunteer computers' : ' volunteer computer') + (x.eta > 60 ? ', long queue now' : '') }); }

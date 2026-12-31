@@ -8,6 +8,115 @@
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#ffffff",
+ "lang": "en",
+ "categories": [
+  "productivity",
+  "education",
+  "utilities"
+ ],
+ "launch_handler": {
+  "client_mode": [
+   "navigate-existing",
+   "auto"
+  ]
+ },
+ "shortcuts": [
+  {
+   "name": "New chat",
+   "url": "./?go=new",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Talk",
+   "url": "./?go=talk",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Studio",
+   "url": "./?go=studio",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Photos to PDF",
+   "url": "./?go=pdf",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "files",
+     "accept": [
+      "image/*",
+      "application/pdf",
+      "text/*",
+      "audio/*",
+      "video/*",
+      ".docx",
+      ".xlsx",
+      ".pptx",
+      ".csv",
+      ".md",
+      ".json"
+     ]
+    }
+   ]
+  }
+ },
+ "screenshots": [
+  {
+   "src": "shot-1.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Ask anything"
+  },
+  {
+   "src": "shot-2.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "The Studio"
+  },
+  {
+   "src": "shot-3.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Talk"
+  }
+ ],
  "icons": [
   {
    "src": "icon-192.png",

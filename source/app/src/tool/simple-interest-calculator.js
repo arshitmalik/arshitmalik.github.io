@@ -1,0 +1,39 @@
+/* Simple interest: finds the interest, the principal, the rate or the time, with the way */
+import { nf, way, fill, pc, put, head, CSS } from './_M_util.js';
+/* I = P × R × T ÷ 100, with T in years */
+export const si = (p, r, t) => p * r * t / 100;
+/* one of the four is unknown: find = 'i' | 'p' | 'r' | 't' */
+export const solve = (find, p, r, t, i) => { const v = find === 'i' ? si(p, r, t) : find === 'p' ? 100 * i / (r * t) : find === 'r' ? 100 * i / (p * t) : 100 * i / (p * r); return isFinite(v) ? v : NaN; };
+export const tests = [[() => si(50000, 8, 3), 12000], [() => solve('p', 0, 8, 3, 12000), 50000], [() => solve('r', 50000, 0, 3, 12000), 8], [() => solve('t', 50000, 8, 0, 12000), 3], [() => solve('t', 50000, 0, 0, 12000), NaN], [() => si(10000, 7.5, 146 / 365), 300], [() => si(1200, 5, 9 / 12), 45]];
+export default {
+  slug: 'simple-interest-calculator', name: 'Simple interest calculator', group: 'money', icon: 'SI', top: 7,
+  title: 'Simple interest calculator: interest, rate, time & principal',
+  desc: 'Find the simple interest, or the principal, rate or time that is missing. With the formula I = P × R × T ÷ 100, every step & a chart against compound interest',
+  lead: 'Finds the interest, or the principal, the rate or the time that is missing.',
+  words: 'simple interest calculator si formula principal rate time find rate find time sadharan byaj interest calculator school',
+  how: ['Choose what you look for: interest, principal, rate or time.', 'Type the three numbers that you know. Time can be in years, months or days.', 'Read the answer & the way with your own numbers.'],
+  text: '<h2>The formula</h2><p><b>I = P × R × T ÷ 100</b>. P is the principal (the money at the start), R is the rate in percent for one year & T is the time in years. The amount at the end is A = P + I.</p><p>Example: 50,000 at 8 % for 3 years gives 50,000 × 8 × 3 ÷ 100 = 12,000 interest. The amount is 62,000.</p><p>Turned round for the other three: <b>P = 100 × I ÷ (R × T)</b>, <b>R = 100 × I ÷ (P × T)</b> & <b>T = 100 × I ÷ (P × R)</b>.</p><p>For months, T = months ÷ 12. For days, T = days ÷ 365.</p>',
+  faq: [['What is the difference between simple & compound interest?', 'Simple interest is always taken from the first amount, so it is the same every year. Compound interest is taken from the amount with the earlier interest in it, so it grows every year. The chart on this page shows both lines.'], ['How do I find the rate?', 'Choose \u201cRate\u201d & type the principal, the interest & the time. The page uses R = 100 × I ÷ (P × T). If you know the amount at the end, first take the principal away from it. The rest is the interest.'], ['How are months & days counted?', 'A month is one twelfth of a year & a day is 1 ÷ 365 of a year. Some banks & school books use 360 days. Then type the time in years yourself, for example 90 ÷ 360 = 0.25.'], ['Do banks use simple interest?', 'For some short loans & deposits, yes. Most savings & loans use compound interest. The paper of the bank says which one holds.'], ['Are my numbers sent anywhere?', 'No. The page calculates in your browser. Nothing is sent to a server.']],
+  near: ['compound-interest-calculator', 'percentage-calculator', 'emi-calculator', 'fd-calculator'],
+  css: CSS,
+  example: K => fill(K, { find: 'r', p: '24000', t: '30', t_u: '1', i: '4200' }),
+  go(K) {
+    const cur = K.curSign(), M = v => K.money(v), find = K.pick('What do you look for?', [['i', 'Interest'], ['p', 'Principal'], ['r', 'Rate'], ['t', 'Time']], { key: 'find' }), P = K.num('Principal (the money at the start)', { key: 'p', pre: cur, value: 50000, min: 0, big: 1 }), R = K.num('Rate for one year', { key: 'r', unit: '%', value: 8, min: 0, max: 1000, step: 0.25 }), T = K.num('Time', { key: 't', value: 3, min: 0, units: [['years', 1], ['months', 1 / 12], ['days', 1 / 365]] }), I = K.num('Interest', { key: 'i', pre: cur, value: 12000, min: 0 }), out = K.result({}), box = K.wide(), NAME = { i: 'Interest', p: 'Principal', r: 'Rate for one year', t: 'Time' };
+    K.live(() => {
+      const f = find.v; P.hidden = f === 'p'; R.hidden = f === 'r'; T.hidden = f === 't'; I.hidden = f === 'i'; head(out, NAME[f]);
+      let p = P.v, r = R.v, t = T.base, i = I.v; const ok = x => isFinite(x) && x >= 0, need = { i: [p, r, t], p: [r, t, i], r: [p, t, i], t: [p, r, i] }[f];
+      if (!need.every(ok)) { out.empty('Type the three numbers that you know.'); box.replaceChildren(); return; }
+      const v = solve(f, p, r, t, i); if (!isFinite(v)) { out.empty(f === 'p' ? 'With a rate or a time of 0 there is no interest, so no principal fits.' : f === 'r' ? 'With a principal or a time of 0 no rate fits.' : 'With a principal or a rate of 0 no time fits.'); box.replaceChildren(); return; }
+      if (f === 'i') i = v; else if (f === 'p') p = v; else if (f === 'r') r = v; else t = v;
+      const A = p + i, tt = nf(t, 4), comp = p * Math.pow(1 + r / 100, t), u = T.unit.value, tIn = f === 't' ? null : u === '1' ? nf(T.v, 4) + ' \u00f7 12 = ' + tt : u === '2' ? nf(T.v, 4) + ' \u00f7 365 = ' + tt : null;
+      if (f === 'r') out.big(v, n => pc(K.fmt(n, 4))); else if (f === 't') out.big(v, n => K.fmt(n, 4) + (n === 1 ? ' year' : ' years')); else out.big(v, M);
+      out.sub(f === 'i' ? 'on ' + M(p) + ' at ' + pc(nf(r, 4)) + ' in ' + tt + (t === 1 ? ' year' : ' years') : f === 'p' ? 'gives ' + M(i) + ' interest at ' + pc(nf(r, 4)) + ' in ' + tt + ' years' : f === 'r' ? 'a year turns ' + M(p) + ' into ' + M(A) + ' in ' + tt + ' years' : 'until ' + M(p) + ' has earned ' + M(i) + ' at ' + pc(nf(r, 4)));
+      out.rows([['Principal', M(p)], ['Rate for one year', pc(nf(r, 4))], ['Time', tt + (t === 1 ? ' year' : ' years')], f === 't' || u !== '0' ? ['Time in months & days', nf(t * 12, 2) + ' months, or ' + nf(t * 365, 1) + ' days'] : null, ['Interest', M(i)], ['Amount at the end', M(A), 'strong'], t > 0 && p > 0 ? ['Interest for one year', M(p * r / 100)] : null]);
+      out.body(p > 0 && i > 0 ? K.donut([['Principal', p], ['Interest', i]], { show: M, mid: pc(K.fmt(i / A * 100, 0)) }) : null);
+      const F = { i: ['I = P \u00d7 R \u00d7 T \u00f7 100', nf(p, 2) + ' \u00d7 ' + nf(r, 4) + ' \u00d7 ' + tt + ' \u00f7 100 = ' + nf(i, 2)], p: ['P = 100 \u00d7 I \u00f7 (R \u00d7 T)', '100 \u00d7 ' + nf(i, 2) + ' \u00f7 (' + nf(r, 4) + ' \u00d7 ' + tt + ') = ' + nf(p, 2)], r: ['R = 100 \u00d7 I \u00f7 (P \u00d7 T)', '100 \u00d7 ' + nf(i, 2) + ' \u00f7 (' + nf(p, 2) + ' \u00d7 ' + tt + ') = ' + nf(r, 4) + ' %'], t: ['T = 100 \u00d7 I \u00f7 (P \u00d7 R)', '100 \u00d7 ' + nf(i, 2) + ' \u00f7 (' + nf(p, 2) + ' \u00d7 ' + nf(r, 4) + ') = ' + nf(t, 4) + ' years'] }[f], Y = Math.min(40, Math.max(1, Math.ceil(t))), yrs = Array.from({ length: Y + 1 }, (_, k) => k);
+      put(box, way(K, 'The way, step by step', [tIn ? ['Write the time in years.', 'T = ' + tIn + ' years'] : null, ['Take the formula for the ' + NAME[f].toLowerCase().replace(' for one year', '') + '.', F[0]], ['Put your numbers in.', F[1]], ['The amount at the end is the principal plus the interest.', 'A = ' + nf(p, 2) + ' + ' + nf(i, 2) + ' = ' + nf(A, 2)]]),
+        p > 0 && r > 0 && t > 0 ? K.group('Simple against compound interest', K.line([yrs.map(k => p + si(p, r, k)), yrs.map(k => p * Math.pow(1 + r / 100, k))], { names: ['Simple interest', 'Compound interest, once a year'], labels: ['Start', 'Year ' + Y], zero: false, fill: false, name: 'Growth with simple & with compound interest' }), K.note('With compound interest, added once a year, the amount after ' + tt + (t === 1 ? ' year' : ' years') + ' would be ' + M(comp) + (Math.abs(comp - A) >= 0.005 ? ', that is ' + M(Math.abs(comp - A)) + (comp > A ? ' more.' : ' less.') : ', the same.') + ' Simple interest adds the same ' + M(p * r / 100) + ' every year.')) : null);
+    });
+    return [K.form(find, P, R, T, I), out, box];
+  }
+};

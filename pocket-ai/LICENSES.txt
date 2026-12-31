@@ -1,6 +1,6 @@
 Pocket AI uses these open-source projects.
 
-=== Temml 0.14.1 (formulas), part of index.html ===
+=== Temml 0.14.1 (formulas), part of lib/math-*.js ===
 The MIT License (MIT)
 
 Copyright (c) 2020 Ron Kok
@@ -23,7 +23,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== noble-ciphers 2.5.0 (lock of the online copy), part of index.html ===
+=== noble-ciphers 2.5.0 (lock of the online copy), part of lib/app-*.js ===
 The MIT License (MIT)
 
 Copyright (c) 2022 Paul Miller (https://paulmillr.com)
@@ -140,6 +140,29 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+=== qr 0.7.3 by Paul Miller (makes & reads QR codes), part of lib/desk-*.js & of some pages in tools/ ===
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 === PDF.js 5.4.624 by Mozilla (PDF reader), files in lib/ ===
 
@@ -328,6 +351,9 @@ Mozilla Public License 2.0, https://github.com/pyodide/pyodide
 --- Transformers.js 4.3.2 & Tokenizers 0.2.0 by Hugging Face (run models on the device), part of lib/phone-*.js ---
 Apache License 2.0, the same text as above. https://github.com/huggingface/transformers.js
 
+--- Jinja 0.5.13 by Hugging Face (reads the chat form of a model), part of lib/phone-*.js ---
+MIT License, the same text as for Temml above. Copyright (c) 2023 Hugging Face. https://github.com/huggingface/huggingface.js
+
 --- ONNX Runtime Web 1.31.0-dev.20260914 by Microsoft (calculates the models), files lib/ort-* & part of lib/phone-*.js ---
 MIT License
 
@@ -408,6 +434,64 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+=== The tools: files in lib/, loaded only when a tool needs them ===
+
+--- pdf-lib 2.11.1, the version kept by Cantoo Scribe (writes PDF files), part of lib/kit-pdflib-*.js ---
+MIT License
+
+Copyright (c) 2019 Andrew Dillon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- gifenc 1.0.3 by Matt DesLauriers (writes GIF files), part of lib/kit-gif-*.js ---
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+--- Mediabunny 1.66.8 (reads & writes video & sound), part of lib/kit-media-*.js, with its extensions mp3-encoder & aac-encoder 1.66.8, parts of lib/kit-mp3-*.js & lib/kit-aac-*.js ---
+Mozilla Public License 2.0, https://www.mozilla.org/MPL/2.0/
+They were not changed. Their source: https://github.com/Vanilagy/mediabunny
+Inside the MP3 encoder: LAME 3.100, GNU Lesser General Public License, https://lame.sourceforge.io
+Inside the AAC encoder: parts of FFmpeg, GNU Lesser General Public License 2.1 or later, https://ffmpeg.org
+
+--- libheif-js 1.23.7 with libheif by struktur AG & libde265 (opens HEIC photos), part of lib/kit-heif-*.js ---
+GNU Lesser General Public License, version 3, https://www.gnu.org/licenses/lgpl-3.0.html
+It was not changed. Its source: https://github.com/catdad-experiments/libheif-js & https://github.com/strukturag/libheif
+The library is a file of its own: whoever wants to use another version can build lib/kit-heif-*.js again from source/app/src/kitlib/heif.js.
 
 === Models that the device loads from Hugging Face, only when a person asks for them ===
 Supertonic 3 (voices): OpenRAIL-M. This licence has rules of use, for example: no deceiving, no harming, no copying of real people. https://huggingface.co/open-world-group/Supertonic-3-ONNX
