@@ -6,6 +6,14 @@
 .bribe .plain{position:absolute;inset:0;border-radius:42px;z-index:-2;background:linear-gradient(rgba(255,255,255,.34),transparent 34%),linear-gradient(100deg,#ff8f2b,#f2335f 26%,#a3219c 48%,#4a2fd8 72%,#00a893);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 12px 26px rgba(150,30,150,.35);transition:opacity .45s}
 .bribe .plain svg{position:absolute;left:14px;bottom:13px;width:62px}
 .bribe.live .plain{opacity:0}
+/* the same glass as a picture, for weak devices: the ends keep their form, the middle stretches */
+.bribe .still{position:absolute;left:-18px;top:-84px;width:calc(100% + 36px);height:190px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;border-style:solid;border-color:transparent;border-width:0 60px 0 134px;border-image:var(--day) 0 120 0 268 fill stretch}
+.bribe.pic .still{opacity:1}.bribe.pic .plain{opacity:0}
+.tipcup .still{position:absolute;left:-14px;top:-34px;width:84px;height:112px;opacity:0;transition:opacity .3s;pointer-events:none;background:var(--day) calc(var(--n,4)*25%) 0/500% 100% no-repeat}
+.tipcup.pic:not(.live) .still{opacity:1}.tipcup.pic .plain{display:none}
+.bribe.live .still,.tipcup.live .still{opacity:0}
+:root[data-theme=dark] .bribe .still{border-image-source:var(--night)}:root[data-theme=dark] .tipcup .still{background-image:var(--night)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .bribe .still{border-image-source:var(--night)}:root:not([data-theme]) .tipcup .still{background-image:var(--night)}}
 .bribe .words{position:absolute;left:97px;right:20px;top:50%;transform:translateY(-46%);display:block}
 .bribe b{display:block;font:800 clamp(23px,7.300vw,29px)/1 TipBaloo,var(--round);white-space:nowrap;text-shadow:0 1px 0 rgba(66,0,80,.45),0 2px 12px rgba(40,0,70,.55)}
 .bribe small{display:block;margin-top:4px;font:650 clamp(13px,3.750vw,15px)/1.180 var(--round);color:#fff;text-shadow:0 1px 3px rgba(40,0,70,.8),0 0 9px rgba(40,0,70,.75)}
