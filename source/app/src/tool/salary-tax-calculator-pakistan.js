@@ -1,0 +1,18 @@
+/* Income tax on a salary in Pakistan. Tax year 2027: 1 July 2026 to 30 June 2027 */
+import { bands, bandText, payTool, coin } from './_C_pay.js';
+const m = coin('Rs ');
+const B = [[600000, 0], [1200000, 1], [2200000, 11], [3200000, 20], [4100000, 25], [5600000, 29], [7000000, 32], [Infinity, 35]], OLD = [[600000, 0], [1200000, 1], [2200000, 11], [3200000, 23], [4100000, 30], [Infinity, 35]];
+/* the year before: with 9 % more on the tax of incomes above 10 million rupees */
+export const before = g => bands(g, OLD).t * (g > 1e7 ? 1.09 : 1);
+export const calc = o => { const g = o.gross, t = bands(g, B), was = before(g), less = was - t.t, R = n => m(n, 0); return { net: g - t.t, cut: [['Income tax', t.t]], L: t.L, steps: [['Taxable salary of the year', g]], note: less > 0.5 ? 'With the rules of the year before, the tax was ' + R(was) + ' a year. So you now pay ' + R(less) + ' less, that is ' + R(less / 12) + ' a month.' : g > 600000 ? 'For this salary the tax is the same as in the year before.' : '' }; };
+const mo = m => Math.round(calc({ gross: m * 12 }).cut[0][1] / 12), b4 = m => Math.round(before(m * 12) / 12);
+export const tests = [[() => mo(49999), 0], [() => mo(60000), 100], [() => mo(150000), 6000], [() => mo(200000), 13000], [() => mo(275000), 28417], [() => mo(300000), 34667], [() => mo(400000), 62000], [() => mo(500000), 92000], [() => mo(600000), 124500], [() => mo(1000000), 264500], [() => b4(200000), 13500], [() => b4(300000), 38833], [() => b4(500000), 106750], [() => b4(900000), 268958], [() => b4(1000000), 307108], [() => mo(0), 0]];
+export default payTool({
+  slug: 'salary-tax-calculator-pakistan', land: 'PK', name: 'Pakistan salary tax calculator', icon: 'Rs', sign: 'Rs ', top: 8, h: 150, g: 172, calc, per: ['m', 'y', 'w', 'h'], show: ['m', 'y'], raise: 10000, hours: 48,
+  title: 'Salary tax calculator Pakistan 2026-27: net salary', desc: 'Income tax on your salary in Pakistan for 2026-27: tax for a month & a year, your slab & how much less you pay than in the year before.', lead: 'How much income tax is taken from your salary in the tax year 2026-27?',
+  words: 'pakistan income tax calculator salary slab 2026-27 fbr net salary tankhwah tax rupees salaried person monthly', near: ['income-tax-calculator-bangladesh', 'salary-hike-calculator', 'vat-calculator'],
+  year: '1 July 2026 to 30 June 2027', from: '2026-07-01', to: '2027-06-30', checked: '2027-01-01', src: [['KPMG: a brief of the Finance Act 2026', 'https://assets.kpmg.com/content/dam/kpmgsites/pk/pdf/2026/07/A%20Brief%20of%20Finance%20Act%202026.pdf.coredownload.inline.pdf'], ['ProPakistani: the tax for each salary', 'https://propakistani.pk/2026/06/12/heres-how-much-tax-youll-be-paying-after-revised-tax-slabs/']],
+  pay: 150000, slider: [0, 1500000, 5000], step: 5000, example: { pay: '250000' },
+  text: '<h2>Slabs for salaried people from July 2026 to June 2027</h2>' + bandText(B, m) + '<p>These slabs count when most of your income is a salary. People with a business have other slabs.</p>',
+  faq: [['How much tax is on Rs 200,000 a month?', m(mo(200000)) + ' a month, that is ' + m(mo(200000) * 12) + ' a year. In the year before it was ' + m(b4(200000)) + ' a month.'], ['What changed on 1 July 2026?', 'The rates between Rs 2.2 million & Rs 7 million a year went down & two new slabs came. The extra 9 % for salaries above Rs 10 million is gone.'], ['From which salary do I pay tax?', 'Up to Rs 600,000 a year, that is Rs 50,000 a month, the tax is zero.'], ['Is the whole salary taxed?', 'Some parts can be free, for example a medical allowance inside its limit. Type the taxable salary that stands on your payslip or tax certificate.']]
+});

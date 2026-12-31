@@ -27,3 +27,5 @@ export const histo = (K, C, want, o = {}) => { const M = Math.max(...C, want || 
 export const fold = (K, title, ...a) => { const d = K.more(title, ...a); for (const e of d.querySelectorAll('button,input,select,textarea')) if (!e.getAttribute('aria-label')) { const t = (e.textContent || (e.closest('label,.k-f') || {}).textContent || '').trim(); if (t) e.setAttribute('aria-label', t.slice(0, 80)); } return d; };
 /* the small headline of a result box */
 export const head = (out, t) => { const e = out.querySelector('.k-ot'); if (e) e.textContent = t; };
+/* after a click with a mouse or a finger the button gives the keyboard back, so that the space bar & Enter reach the tool again */
+export const loose = K => { const g = e => { const b = e.detail > 0 && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement) b.blur(); }; addEventListener('click', g); K.stop(() => removeEventListener('click', g)); };

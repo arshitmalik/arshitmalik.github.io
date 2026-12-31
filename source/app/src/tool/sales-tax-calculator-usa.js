@@ -5,7 +5,7 @@ export const sales = (v, st, loc, inside) => { const k = (st + loc) / 100, a = i
 const r2 = x => Math.round(x * 100) / 100;
 export const tests = [[() => sales(100, 6.25, 2, false).map(r2), [100, 6.25, 2, 108.25]], [() => sales(108.25, 6.25, 2, true).map(r2), [100, 6.25, 2, 108.25]], [() => S.length, 51], [() => S.filter(x => !x[2]).map(x => x[0]).join(), 'AK,DE,MT,NH,OR'], [() => F.CA[2], 7.25], [() => sales(0, 7, 0).map(r2), [0, 0, 0, 0]]];
 export default {
-  slug: 'sales-tax-calculator-usa', name: 'US sales tax calculator', group: 'tax', icon: '<path d="M4 7h16l-1.500 12.500h-13z"/><path d="M8.500 10V7a3.500 3.500 0 0 1 7 0v3"/><path d="M9.500 16.500l5-4"/>', top: 8, h: 8, g: 236,
+  slug: 'sales-tax-calculator-usa', land: 'US', name: 'US sales tax calculator', group: 'tax', icon: '<path d="M4 7h16l-1.500 12.500h-13z"/><path d="M8.500 10V7a3.500 3.500 0 0 1 7 0v3"/><path d="M9.500 16.500l5-4"/>', top: 8, h: 8, g: 236,
   title: 'Sales tax calculator: rates of all 50 US states', desc: 'Add sales tax to a price in any US state, or take it out of a receipt. State rates of 2026 & your own city or county rate. Free, no account.', lead: 'What does it cost with sales tax? Choose the state & add the rate of your city or county.',
   words: 'sales tax calculator usa us state texas california florida new york reverse sales tax before tax receipt city county rate', near: ['vat-calculator', 'paycheck-calculator-usa', 'discount-calculator', 'tip-calculator'],
   how: ['Choose the state. Its own rate comes by itself.', 'Type the rate that your city & county add. It stands on a receipt.', 'Type the price before tax, or the price on the receipt.'],
