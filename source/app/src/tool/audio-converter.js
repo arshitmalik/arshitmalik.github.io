@@ -2,8 +2,8 @@
 import { rename, clock, less } from './_P_file.js';
 import { CSS as UI, nice, giveAll } from './_P_ui.js';
 import { VID, convert, demoSound, tune, wavOf } from './_P_media.js';
-import { SOUNDS, CSS as MC, PER, open, tuned, listen, writer, tagsOf, rateFor, kbpsFor, sizeFor, wave, player, playBtn, maker } from './_T_media.js';
-import { lufs, lift, limiter, resampler, mixTo, dB } from './_T_sound.js';
+import { SOUNDS, CSS as MC, PER, open, tuned, listen, writer, tagsOf, rateFor, kbpsFor, sizeFor, bitsIn, wave, player, playBtn, maker } from './_T_media.js';
+import { lufs, lift, limiter, resampler, mixTo, flacHead, dB } from './_T_sound.js';
 
 /* Can the sound be lifted over as it is? Yes when its coding fits into the new file & nothing about it has to change. o: kind, kbps, same, ch, rate (as chosen). A rate of 0 = unknown */
 export const asItIs = (codec, bit, ch, rate, o) => { const fits = { m4a: ['aac'], mp3: ['mp3'], ogg: ['opus', 'vorbis'], flac: ['flac'] }[o.kind] || []; return fits.includes(codec) && !o.same && (o.ch === 'same' || +o.ch === ch) && ch <= 2 && (!+o.rate || +o.rate === rate) && (o.kind === 'flac' || !bit || bit <= o.kbps * 1060); };
@@ -12,7 +12,7 @@ export const tests = [
   [() => asItIs('aac', 128000, 2, 44100, { kind: 'm4a', kbps: 192, ch: 'same', rate: 0 }), true], [() => asItIs('aac', 256000, 2, 44100, { kind: 'm4a', kbps: 192, ch: 'same', rate: 0 }), false], [() => asItIs('aac', 128000, 2, 44100, { kind: 'mp3', kbps: 192, ch: 'same', rate: 0 }), false], [() => asItIs('mp3', 128000, 2, 44100, { kind: 'mp3', kbps: 192, ch: '1', rate: 0 }), false], [() => asItIs('opus', 32000, 1, 48000, { kind: 'ogg', kbps: 96, ch: 'same', rate: 0, same: true }), false],
   [() => words('pcm-s16', 2, 44100), 'WAV, stereo, 44.1 kHz'], [() => rateFor('mp3', 96000), 48000], [() => rateFor('mp3', 44056), 44100], [() => rateFor('ogg', 44100), 48000], [() => rateFor('wav', 96000), 96000], [() => kbpsFor('mp3', 16000, 1, 320), 160], [() => kbpsFor('m4a', 16000, 1, 192), 96],
   [() => sizeFor('wav', 60, 44100, 2, 0, false), 10584044], [() => sizeFor('mp3', 60, 44100, 2, 192), 1442000], [() => dB(0.5), -6.020599913279624], [() => lift(-16, 0.5), 1], [() => lift(-22, 0.25), 1.9952623149688795], [() => lift(-Infinity, 0), 1],
-  [() => mixTo([new Float32Array([1]), new Float32Array([0.5])], 1)[0][0], 0.75], [() => resampler(48000, 16000, 1).push([new Float32Array(48000)])[0].length > 15900, true], [() => { const L = limiter(48000, 1), a = L.push([new Float32Array(1000).fill(1.5)])[0].length; return a + L.end()[0].length; }, 1000]];
+  [() => mixTo([new Float32Array([1]), new Float32Array([0.5])], 1)[0][0], 0.75], [() => resampler(48000, 16000, 1).push([new Float32Array(48000)])[0].length > 15900, true], [() => { const L = limiter(48000, 1), a = L.push([new Float32Array(1000).fill(1.5)])[0].length; return a + L.end()[0].length; }, 1000], [() => [16, 24].map(b => bitsIn(flacHead(44100, 2, b))), [16, 24]]];
 
 export default {
   slug: 'audio-converter', name: 'Audio converter', group: 'media', top: 9, icon: '<path d="M4 9.500h9.500M10.500 6l3.500 3.500L10.500 13M20 14.500h-9.500M13.500 11 10 14.500l3.500 3.500"/>',

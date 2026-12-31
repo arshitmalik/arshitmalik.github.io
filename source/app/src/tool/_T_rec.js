@@ -79,7 +79,9 @@ export const films = (K, o) => {
   /* from the pieces to a finished film in the list */
   const keep = async (r, fresh) => { P.start('Finishing', true); try { const raw = await db.whole(r.id, r.type || 'video/webm'), m = await mend(K, P, raw); Object.assign(r, { done: 1, file: m.blob, dur: m.dur, kind: m.kind, w: m.w, h: m.h }); const ok = await db.put(r); if (ok) await db.bare(r.id); return card(r, m.blob, ok, fresh); } catch (e) { db.drop(r.id); throw e; } finally { P.done(); } };
   (async () => { for (const r of (await db.all(o.tool)).sort((a, b) => a.at - b.at)) try { if (r.done && r.file) card(r, r.file, true, false); else if (lost(r, Date.now(), await held(r.id)) || await K.wait(2500) || lost(r, Date.now(), await held(r.id))) { await keep(r, false); K.toast('A film that was cut off is back in the list', 5000); } } catch (e) { db.drop(r.id); } })();
-  return { el, db, keep, card, get open() { return L.some(p => p.fresh && !p.r.saved || p.loose); }, pause: () => box.querySelectorAll('video').forEach(v => v.pause()), nice };
+  /* the example: a short drawn film. A browser that cannot write films says so in the list */
+  const example = async make => { none.hidden = false; none.textContent = 'Making a short example film.'; try { const f = await make(), s = await probe(K, f); card({ id: uid(), tool: 'x', name: 'Example film', at: Date.now(), saved: 0, demo: 1, dur: s.dur, w: s.w, h: s.h, kind: /webm/.test(f.type) ? 'webm' : 'mp4' }, f, true, false); } catch (e) { none.textContent = nice(e, 'This browser cannot make the example film. A current Chrome, Edge, Firefox or Safari can.'); } };
+  return { el, db, keep, card, example, get open() { return L.some(p => p.fresh && !p.r.saved || p.loose); }, pause: () => box.querySelectorAll('video').forEach(v => v.pause()), nice };
 };
 
 /* Reads the pictures of a track one by one, also while the page lies in the background. pic = the newest one */
