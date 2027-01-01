@@ -1,0 +1,5 @@
+/* Reads sums of money from pasted lists: "1,25,000.50", "1.234,56", "(5,000)", "-300", "250-", "90 Dr". Shared by the pages that take a table */
+/* dec = the sign before the cents: '.' or ',' */
+export const amountOf = (s, dec = '.') => { let t = String(s).replace(/[\s\u00a0\u202f']/g, '').replace(/\u2212/g, '-').replace(/^(rs\.?|inr|usd|eur|gbp)|[\u20b9$\u20ac\u00a3\u00a5]/gi, ''), neg = false; if (/dr\.?$/i.test(t)) neg = true; t = t.replace(/[cd]r\.?$/i, ''); if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); } if (/^-|-$/.test(t)) { neg = !neg; t = t.replace(/^-|-$/, ''); } t = t.replace(/^\+/, ''); t = dec === ',' ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); return /^\d*\.?\d+$|^\d+\.$/.test(t) ? (neg ? -1 : 1) * +t : NaN; };
+/* which sign stands before the cents in this list of sums? One clear line decides for all: 1.234,56 or 12,50 without any 12.50 */
+export const centSign = L => L.some(t => /\d\.\d{3},\d+/.test(t)) || L.some(t => /\d,\d{1,2}\D*$/.test(t)) && !L.some(t => /\.\d{1,2}\D*$/.test(t)) ? ',' : '.';

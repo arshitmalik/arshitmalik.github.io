@@ -3,4 +3,7 @@ const Z = 'IN Asia/Kolkata Asia/Calcutta|PK Asia/Karachi|BD Asia/Dhaka|LK Asia/C
 export const zoneLand = z => { const m = Z.find(q => q.indexOf(z, 1) > 0); return m ? m[0] : /^Australia\//.test(z) ? 'AU' : /^America\/Argentina/.test(z) ? 'AR' : CA.test(z) ? 'CA' : US.test(z) ? 'US' : ''; };
 export const land = () => { let z = '', r = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} try { r = new Intl.Locale(navigator.language).region || ''; } catch (e) {} return zoneLand(z) || r; };
 /* the name of a country in English */
-export const nameOf = c => { try { return new Intl.DisplayNames('en', { type: 'region' }).of(c) || c; } catch (e) { return c; } };
+const SHORT = { HK: 'Hong Kong', MO: 'Macao', MM: 'Myanmar', CD: 'DR Congo', CG: 'Congo', PS: 'Palestine' };
+export const nameOf = c => { if (SHORT[c]) return SHORT[c]; try { return new Intl.DisplayNames('en', { type: 'region' }).of(c) || c; } catch (e) { return c; } };
+/* the same inside a sentence: "in the United States" */
+export const theLand = c => (/^(US|GB|NL|PH|AE|BS|GM|MV|DO|CF|KM|SB|MH|KY|TC|VG|VI|FO|CK)$/.test(c) ? 'the ' : '') + nameOf(c);

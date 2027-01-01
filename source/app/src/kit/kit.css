@@ -22,8 +22,8 @@ main{max-width:1060px;margin:0 auto;padding:0 14px 30px}
 
 /* ---------- the workbench ---------- */
 #tool{position:relative;display:grid;gap:16px;padding:18px;border-radius:26px;background:var(--card);box-shadow:var(--drop);border:1px solid var(--line)}
-.k-form,.k-side,.k-wide{display:grid;gap:15px;align-content:start;min-width:0}
-@media(min-width:860px){#tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding:26px}.k-wide,.k-ex,#tool>.k-drop,#tool>.k-note,#tool>.k-row{grid-column:1/-1}#tool>.k-out{position:sticky;top:16px;align-self:start}}
+.k-form,.k-side,.k-wide{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-content:start;min-width:0}
+@media(min-width:860px){#tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding:26px}.k-wide,.k-ex,#tool>.k-drop,#tool>.k-note,#tool>.k-row{grid-column:1/-1}#tool>.k-out{position:sticky;top:16px;align-self:start}/* the result stays in sight while the form is long, but it must never lie over the tables below: those lie on top & have their own ground */.k-out~.k-wide,.k-out~.k-ex,#tool>.k-out~.k-drop,#tool>.k-out~.k-note,#tool>.k-out~.k-row{position:relative;z-index:2;background:var(--card)}#tool>.k-out~.k-wide{margin-inline:-26px;padding-inline:26px}#tool>.k-wide+.k-wide{margin-top:-26px;padding-top:26px}}
 .k-f{display:block;min-width:0}.k-l{display:block;font-weight:620;font-size:15px;margin:0 0 6px}.k-w{display:block;color:var(--warn);font-size:14px;font-weight:620;line-height:1.4;margin-top:6px}.k-w[hidden]{display:none}.k-h{display:block;color:var(--soft);font-size:13.5px;line-height:1.4;margin-top:6px}
 .k-in{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;border-radius:15px;background:var(--wash);border:1.5px solid var(--line);transition:border-color .18s,box-shadow .18s,background .18s}
 .k-in:focus-within{border-color:var(--c1);background:var(--card);box-shadow:0 0 0 4px hsl(var(--h) 90% 60%/.16)}
@@ -88,4 +88,4 @@ footer{max-width:1060px;margin:0 auto;padding:22px 22px calc(34px + env(safe-are
 .in .top,.in main section:not(#tool),.in footer{display:none}.in main{padding:10px 10px calc(16px + env(safe-area-inset-bottom))}.in #tool{border:0;box-shadow:none;background:none;padding:8px 6px}
 @page{margin:14mm}@media print{.paper body>*:not(main),.paper main>*:not(#tool),.paper #tool>*:not(:has(.k-paper)):not(.k-paper){display:none!important}.paper .k-paper{box-shadow:none;border-radius:0;padding:0}.paper *:has(>.k-paper)>*:not(.k-paper){display:none!important}.paper main{padding:0;max-width:none}.top,.how,.faq,.near,.ask,.txt,footer,.k-acts,.k-ex,.k-peek,.k-next,.k-toast{display:none!important}#tool{border:0;box-shadow:none;display:block}}
 /* a switch, & buttons that need more than one line, get the whole width of a phone */
-@media(max-width:520px){.k-two:has(>.k-sw){grid-template-columns:1fr}.k-two>:has(>.k-seg.chips){grid-column:1/-1}}
+@media(max-width:520px){.k-t{font-size:14.5px}.k-t th,.k-t td{padding-inline:8px}.k-two:has(>.k-sw){grid-template-columns:1fr}.k-two>:has(>.k-seg.chips){grid-column:1/-1}}
