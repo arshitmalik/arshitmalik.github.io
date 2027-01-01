@@ -3,7 +3,7 @@
 import { india } from '../core.js';
 export const IN = india();
 export const TITLE = 'Bribe the robot', SUBS = [IN ? '100% legal. One tea by UPI.' : '100% legal. Accepts friends.', 'I work for free. My tea does not.', 'Same answers. Happier robot.', 'Great AI. Empty pocket.', IN ? '\u20b911 = one very happy robot.' : 'One tea = one happy robot.', 'No receipt. No guilt. Only tea.', 'Next door\u2019s robot gets two.', 'It runs on tea & compliments.'], PAID = ['Bribe accepted', 'The robot is humming for you.'];
-export const CARD = { h: 'Window no. 4', p: 'Tip counter. Please form a queue. You are the queue.' };
+export const CARD = { h: 'Window no.\u00a04', p: 'Tip counter. Please form a queue. You are the queue.' };
 export const MODES = {
   upi: { tab: 'Pay by UPI', h: 'Official rate card', label: 'UPI ID', copy: 'Copy the UPI ID', send: 'Save the QR', said: 'UPI ID copied. Now act natural.', days: 90,
     /* key, amount, name, what the robot does then */
