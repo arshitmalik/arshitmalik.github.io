@@ -1,5 +1,5 @@
 /* Keeps a copy of the app on the device: it starts without internet, & with internet it always takes the newest version first. */
-const BOX = 'pocket-ai', CORE = ['lib/app-876b033d1c.js', './', 'still-bot.webp', 'check.html', 'api.html', 'list.json', 'icon-180.png', 'icon-192.png'];
+const BOX = 'pocket-ai', CORE = ['lib/app-2df24ab461.js', './', 'still-bot.webp', 'check.html', 'api.html', 'list.json', 'icon-180.png', 'icon-192.png'];
 const HERE = new URL('./', location.href).pathname, page = new URL('./', location.href).href;
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(BOX).then(c => Promise.all(CORE.map(async u => { try { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await c.put(new URL(u, location.href).href, r); } catch (x) {} })))); });
 addEventListener('activate', e => e.waitUntil(clients.claim()));

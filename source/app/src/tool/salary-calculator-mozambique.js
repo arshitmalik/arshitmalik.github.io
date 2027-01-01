@@ -1,6 +1,6 @@
 /* What is left of a salary in Mozambique: income tax (IRPS) month by month & social security (INSS) */
 import { bands, bandText, clampTo, coin, grossFor } from './_C_pay.js';
-import { look, rest, payRows, tab, page } from './_F_pay.js';
+import { crowd, others, look, rest, payRows, tab, page } from './_F_pay.js';
 const m = coin('MT\u00a0');
 /* the bands of a month (Law 11/2025) & what 1, 2, 3 or more dependants take off the tax of a month. INSS is not taken off before the tax */
 const B = [[20250, 0], [22250, 10], [32750, 15], [60750, 20], [144750, 25], [Infinity, 32]], DEP = [0, 50, 75, 100, 150], FLAT = [[Infinity, 20]];
@@ -8,7 +8,7 @@ const month = (w, o) => { const n = clampTo(Math.round(o.dep || 0), 0, 4), t = b
 export const calc = o => { const g = o.gross, w = g / 12, a = month(w, o), loan = rest(o.loan, a.net), Z = v => v * 12, N = [], want = clampTo(o.want || 0, 0, 1e12), need = want > 0 && w > 0 ? grossFor(a.net + want, x => month(x, o).net) - w : 0;
   if (need) N.push('To take home ' + m(want) + ' more a month, you need a raise of ' + m(need, 0) + ' before tax.');
   if (w > 0 && a.tax <= 0) N.push('You pay no IRPS: a pay below ' + m(B[0][0]) + ' a month is free of tax' + (w < B[0][0] ? '. You are ' + m(B[0][0] - w, 0) + ' below this limit.' : ', & your dependants cover the small rest.'));
-  return { net: g - Z(a.tax + a.inss + loan), cut: [['Income tax (IRPS)', Z(a.tax)], ['Social security (INSS)', Z(a.inss)], ['Loan & others', Z(loan)]], lost: Z(a.tax), L: a.t.L, Lname: 'How the IRPS of one month is worked out', steps: [['Pay of the month', w], ['IRPS counts all of it', w]], after: a.red ? [['Tax of the bands', a.t.t], ['Less for your dependants', a.red], ['IRPS of the month', a.tax]] : null, boss: o.no ? undefined : g * 1.04, bossText: 'Your pay & 4 % for INSS.', note: N.join(' ') }; };
+  return { first: others('The same pay for other families', calc, o, crowd([0, 1, 2, 3, 4], clampTo(Math.round(o.dep || 0), 0, 4), 'dep')), net: g - Z(a.tax + a.inss + loan), cut: [['Income tax (IRPS)', Z(a.tax)], ['Social security (INSS)', Z(a.inss)], ['Loan & others', Z(loan)]], lost: Z(a.tax), L: a.t.L, Lname: 'How the IRPS of one month is worked out', steps: [['Pay of the month', w], ['IRPS counts all of it', w]], after: a.red ? [['Tax of the bands', a.t.t], ['Less for your dependants', a.red], ['IRPS of the month', a.tax]] : null, boss: o.no ? undefined : g * 1.04, bossText: 'Your pay & 4 % for INSS.', note: N.join(' ') }; };
 const S = look(calc);
 export const tests = [[() => bands(20250, B).t, 0], [() => bands(20750, B).t, 50], [() => bands(21000, B).t, 75], [() => bands(21250, B).t, 100], [() => bands(21750, B).t, 150], [() => bands(22250, B).t, 200], [() => bands(32750, B).t, 1775], [() => bands(60750, B).t, 7375], [() => bands(144750, B).t, 28375], [() => S.cut(20750, 'Income', { dep: 1 }), 0], [() => S.cut(32750, 'Income', { dep: 2 }), 1700], [() => S.cut(60750, 'Income', { dep: 3 }), 7275], [() => S.cut(144750, 'Income', { dep: 3 }), 28275], [() => S.cut(144750, 'Income', { dep: 9 }), 28225], [() => S.cut(40000, 'Social'), 1200], [() => S.cut(40000, 'Income'), 3225], [() => S.net(40000), 35575], [() => S.cut(40000, 'Income', { away: 1 }), 8000], [() => S.boss(40000), 41600], [() => S.net(15000, { loan: 1e9 }), 0], [() => calc({ gross: 0 }).net, 0]];
 export default page({

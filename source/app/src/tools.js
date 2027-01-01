@@ -196,7 +196,7 @@ const office = async (buf, ext) => {
 };
 export const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/'; let pdfLib = null;
 /* the hosted app brings its own PDF reader */
-const PDFOWN = WEB ? new URL('lib/pdf-5.4.624', location.href).href : '';
+const PDFOWN = WEB ? new URL((/\/tools\/[^/]*$/.test(location.pathname) ? '../' : '') + 'lib/pdf-5.4.624', location.href).href : '';
 const pdf = async (buf, say) => {
   if (!pdfLib) { say('Loading the PDF reader'); pdfLib = await import(/* @vite-ignore */ PDFOWN ? PDFOWN + '.min.mjs' : PDFJS + 'pdf.min.mjs'); pdfLib.GlobalWorkerOptions.workerSrc = PDFOWN ? PDFOWN + '.worker.min.mjs' : PDFJS + 'pdf.worker.min.mjs'; }
   const d = await pdfLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, cMapUrl: PDFJS.replace('legacy/build/', 'cmaps/'), cMapPacked: true, standardFontDataUrl: PDFJS.replace('legacy/build/', 'standard_fonts/') }).promise, out = []; let chars = 0; const n = d.numPages;
